@@ -792,8 +792,12 @@
     .arch { flex-direction: row; flex-wrap: nowrap; }
     .arch-box { min-width: 0; padding: 7px 6px; }
     .arch-arrow { width: 18px; height: auto; transform: none; }
-    .doc-footer { flex-direction: row; padding: 6mm 0 0; margin-top: 8mm; font-size: 7.5pt; }
+    .doc-footer { flex-direction: row; padding: 4mm 0 0; margin-top: 4mm; font-size: 7.5pt; }
     .doc-footer .right { text-align: right; }
+    #anexos { padding-bottom: 0; }
+    #anexos h3 { margin-top: 11px; }
+    #anexos td { padding: 4px 6px; }
+    #anexos th { padding: 4px 6px; }
     a { color: var(--ink-2); text-decoration: none; }
     .page-break { page-break-before: always; }
   }
@@ -823,7 +827,7 @@
       </div>
       <div>
         <dt>Versión del informe</dt>
-        <dd>1.0 · Documento interno</dd>
+        <dd>1.1 · Documento interno</dd>
       </div>
       <div>
         <dt>Entorno</dt>
@@ -837,7 +841,7 @@
 
     <div class="cover-foot">
       <span>Roble &amp; Co. · Sistema de ventas e inventario</span>
-      <span>9 módulos · 4 roles · acceso por PIN</span>
+      <span>9 módulos · 4 roles · Web + Android</span>
     </div>
   </header>
 
@@ -845,7 +849,7 @@
   <section class="toc">
     <div class="toc-head">
       <h2>Contenido</h2>
-      <span>12 secciones · 6 anexos</span>
+      <span>12 secciones · 7 anexos</span>
     </div>
     <div class="toc-grid">
       <div class="toc-item"><span class="toc-num">01</span><div><b>Resumen ejecutivo</b><small>Ficha técnica, indicadores y conclusiones principales.</small></div></div>
@@ -859,7 +863,7 @@
       <div class="toc-item"><span class="toc-num">09</span><div><b>Limitaciones y riesgos</b><small>Seguridad local, respaldos y dependencias operativas.</small></div></div>
       <div class="toc-item"><span class="toc-num">10</span><div><b>Recomendaciones</b><small>Plan de mejora inmediato, corto, mediano y largo plazo.</small></div></div>
       <div class="toc-item"><span class="toc-num">11</span><div><b>Conclusión</b><small>Veredicto y condiciones de uso recomendadas.</small></div></div>
-      <div class="toc-item"><span class="toc-num">12</span><div><b>Anexos</b><small>Credenciales, operación, archivos, datos y glosario.</small></div></div>
+      <div class="toc-item"><span class="toc-num">12</span><div><b>Anexos</b><small>Credenciales, operación, archivos, datos, móvil y glosario.</small></div></div>
     </div>
     <div class="toc-extra">
       <div>
@@ -886,7 +890,7 @@
   <section class="section" id="resumen">
     <div class="eyebrow">Sección 01</div>
     <h2><span class="h-num">01</span>Resumen ejecutivo</h2>
-    <p class="lead">Roble &amp; Co. es una aplicación web local para operar una mueblería de principio a fin: registra ventas y descuenta inventario, administra clientes, controla compras y saldos con proveedores, documenta movimientos, genera reportes y produce respaldos. Todo se ejecuta en el navegador, sin instalación, sin compilación y sin dependencias de ejecución.</p>
+    <p class="lead">Roble &amp; Co. es una aplicación web local para operar una mueblería de principio a fin: registra ventas y descuenta inventario, administra clientes, controla compras y saldos con proveedores, documenta movimientos, genera reportes y produce respaldos. Todo se ejecuta en el navegador, sin instalación, sin compilación y sin dependencias de ejecución. La entrega incluye además una app Android que empaqueta la misma WebApp, la carga desde GitHub Pages y conserva una copia local para operar sin conexión.</p>
 
     <div class="kpis">
       <div class="kpi"><b>9</b><span>módulos operativos integrados</span></div>
@@ -902,6 +906,7 @@
       <tr><td>Módulos</td><td>Panel, Punto de venta, Inventario, Clientes, Proveedores, Movimientos, Reportes, Usuarios y roles, Ajustes</td></tr>
       <tr><td>Acceso</td><td>Usuario + PIN de 4 dígitos; cuatro roles; sesión por pestaña</td></tr>
       <tr><td>Tecnología</td><td>HTML5, CSS3 y JavaScript con scripts clásicos; sin framework ni empaquetador</td></tr>
+      <tr><td>Canal móvil</td><td>App Android 7.0+ (WebView) que carga la WebApp publicada; copia local para modo offline</td></tr>
       <tr><td>Persistencia</td><td><code>localStorage</code> bajo la clave <code>robleco_erp_v1</code>; sesión en <code>sessionStorage</code></td></tr>
       <tr><td>Moneda e impuesto</td><td>MXN; precios con IVA del 16% incluido</td></tr>
       <tr><td>Estado</td><td>Funcional y probado manualmente en Chromium sobre Windows; sin fallos bloqueantes detectados</td></tr>
@@ -911,7 +916,8 @@
     <ul class="bullets">
       <li><strong>Cobertura funcional completa</strong> para el ciclo comercial, de inventario, compras y análisis de una mueblería de una sola ubicación.</li>
       <li><strong>Separación de funciones efectiva:</strong> los permisos se aplican en el menú, en la ruta y en las funciones que escriben datos, no solo en la interfaz.</li>
-      <li><strong>Operación local sencilla:</strong> funciona con doble clic en <code>index.html</code> y también mediante un servidor estático; no requiere internet.</li>
+      <li><strong>Operación local sencilla:</strong> funciona con doble clic en <code>webapp/index.html</code> y también mediante un servidor estático; no requiere internet.</li>
+      <li><strong>Canal móvil integrado:</strong> la APK carga la misma WebApp desde GitHub Pages y usa una copia local si no hay internet; conserva roles, datos y la impresión de tickets mediante Android.</li>
       <li><strong>Seguridad proporcional a un control interno:</strong> los PIN se guardan en texto plano y la validación ocurre en el cliente; es una barrera operativa, no autenticación robusta.</li>
       <li><strong>Riesgo principal:</strong> la pérdida de datos por limpieza del navegador o cambio de equipo; el respaldo JSON es manual y debe convertirse en rutina.</li>
     </ul>
@@ -924,6 +930,7 @@
         <tr><td>Funcionalidad</td><td><span class="tag edit">Sólida</span></td><td>Nueve módulos completos y conectados al mismo modelo de datos.</td></tr>
         <tr><td>Usabilidad</td><td><span class="tag edit">Sólida</span></td><td>Interfaz en español, teclado numérico, diseño responsive y tickets imprimibles.</td></tr>
         <tr><td>Rendimiento</td><td><span class="tag edit">Sólida</span></td><td>Aplicación estática con datos locales; no hay latencia de red en la operación.</td></tr>
+        <tr><td>Canal móvil</td><td><span class="tag edit">Sólida</span></td><td>APK Android que reutiliza la WebApp, con modo offline e impresión nativa.</td></tr>
         <tr><td>Seguridad</td><td><span class="tag mid">Mejorable</span></td><td>PIN en texto plano, sin bloqueo por intentos y controles del lado del cliente.</td></tr>
         <tr><td>Respaldo</td><td><span class="tag mid">Mejorable</span></td><td>Exportación e importación manual; no hay respaldo automático ni verificación.</td></tr>
         <tr><td>Mantenimiento</td><td><span class="tag mid">Mejorable</span></td><td>Código claro y compacto, pero sin control de versiones ni pruebas automatizadas.</td></tr>
@@ -1100,28 +1107,28 @@
 
     <h3>Estructura de archivos</h3>
     <div class="tree">
-ventas de muebles/
-├── index.html              <span class="dim">punto de entrada y orden de scripts</span>
-├── README.md               <span class="dim">guía de uso, roles y respaldos</span>
-├── Informe-Roble-Co.html   <span class="dim">este informe</span>
-└── assets/
-    ├── css/
-    │   └── styles.css      <span class="dim">tokens, componentes y responsive</span>
-    └── js/
-        ├── utils.js        <span class="dim">utilidades y UI compartida</span>
-        ├── db.js           <span class="dim">semilla, persistencia, reglas y permisos</span>
-        ├── charts.js       <span class="dim">gráficas SVG</span>
-        ├── app.js          <span class="dim">login, sesión, navegación y shell</span>
-        └── views/
-            ├── panel.js
-            ├── pos.js
-            ├── inventario.js
-            ├── clientes.js
-            ├── proveedores.js
-            ├── movimientos.js
-            ├── reportes.js
-            ├── ajustes.js
-            └── usuarios.js
+torreja/
+├── index.html                  <span class="dim">página de entrega con enlaces</span>
+├── README.md                   <span class="dim">guía general del repositorio</span>
+├── informe/
+│   ├── Informe-Roble-Co.html   <span class="dim">este informe</span>
+│   └── Informe-Roble-Co.pdf    <span class="dim">versión imprimible</span>
+├── webapp/
+│   ├── index.html              <span class="dim">punto de entrada y orden de scripts</span>
+│   ├── README.md               <span class="dim">uso, roles y respaldos</span>
+│   └── assets/
+│       ├── css/
+│       │   └── styles.css      <span class="dim">tokens, componentes y responsive</span>
+│       └── js/
+│           ├── utils.js        <span class="dim">utilidades y UI compartida</span>
+│           ├── db.js           <span class="dim">semilla, persistencia, reglas y permisos</span>
+│           ├── charts.js       <span class="dim">gráficas SVG</span>
+│           ├── app.js          <span class="dim">login, sesión, navegación y shell</span>
+│           └── views/          <span class="dim">nueve módulos de la aplicación</span>
+└── mobile/
+    ├── RobleCo-1.0.apk         <span class="dim">APK instalable (build debug)</span>
+    ├── README.md               <span class="dim">instalación y arquitectura móvil</span>
+    └── source/                 <span class="dim">proyecto Android en Java + Gradle</span>
     </div>
 
     <h3>Persistencia y respaldo</h3>
@@ -1136,9 +1143,12 @@ ventas de muebles/
     <h3>Compatibilidad y rendimiento</h3>
     <p>Funciona en navegadores modernos de escritorio y móvil (Chromium, Edge, Firefox y Safari recientes). La interfaz es responsive y los tickets usan el diálogo de impresión del navegador. El rendimiento es inmediato porque no hay llamadas de red: todo se resuelve en memoria y se guarda localmente. Las tipografías se cargan de Google Fonts; si no hay internet, el sistema usa las fuentes del sistema sin afectar la operación.</p>
 
+    <h3>Canal móvil</h3>
+    <p>La entrega incluye una app Android nativa en Java que actúa como contenedor de la WebApp. Al abrir, intenta cargar la versión publicada en GitHub Pages; si la red falla, la página responde con error o tarda más de seis segundos, activa el modo sin conexión y sirve una copia idéntica de la WebApp empaquetada en la APK. En ambos casos se conserva el origen <code>https://luisalfonsoarias0911-arch.github.io</code>, por lo que el <code>localStorage</code>, la sesión y los datos son los mismos. La app añade un puente <code>AndroidBridge.printTicket()</code> para enviar el ticket al diálogo de impresión del sistema.</p>
+
     <div class="callout info">
       <span class="bar"></span>
-      <div><b>Servidor local opcional</b>La app puede servirse en <code>http://localhost:4173</code> con cualquier servidor estático. No es un requisito: el mismo código funciona con doble clic en <code>index.html</code>. El servidor solo facilita pruebas y evita restricciones de algunos navegadores sobre archivos locales.</div>
+      <div><b>Servidor local opcional</b>La app puede servirse en <code>http://localhost:4173</code> con cualquier servidor estático. No es un requisito: el mismo código funciona con doble clic en <code>webapp/index.html</code>. El servidor solo facilita pruebas y evita restricciones de algunos navegadores sobre archivos locales.</div>
     </div>
   </section>
 
@@ -1268,6 +1278,9 @@ ventas de muebles/
         <tr><td>Cierre de sesión desde la tarjeta</td><td>Limpia la sesión y regresa a la pantalla de acceso.</td><td class="center"><span class="tag edit">Cumple</span></td></tr>
         <tr><td>Desactivación de un usuario con sesión abierta</td><td>La siguiente navegación cierra la sesión y limpia el almacenamiento temporal.</td><td class="center"><span class="tag edit">Cumple</span></td></tr>
         <tr><td>Sintaxis de los 13 archivos JavaScript</td><td>Sin errores de parseo.</td><td class="center"><span class="tag edit">Cumple</span></td></tr>
+        <tr><td>Compilación de la APK</td><td>Gradle genera el APK con SDK 34 y firma de depuración.</td><td class="center"><span class="tag edit">Cumple</span></td></tr>
+        <tr><td>Contenido de la APK</td><td>Incluye la WebApp completa y el puente de impresión.</td><td class="center"><span class="tag edit">Cumple</span></td></tr>
+        <tr><td>Instalación en dispositivo físico</td><td>Requiere un equipo Android; la APK quedó verificada con <code>aapt</code> y <code>apksigner</code>.</td><td class="center"><span class="tag mid">Parcial</span></td></tr>
       </tbody>
     </table>
 
@@ -1422,31 +1435,33 @@ ventas de muebles/
 
     <h3>B. Cómo abrir y ejecutar</h3>
     <ul class="bullets">
-      <li><strong>Uso normal:</strong> doble clic en <code>index.html</code> y elegir usuario.</li>
-      <li><strong>Servidor local opcional:</strong> cualquier servidor estático sobre la carpeta del proyecto, por ejemplo en el puerto 4173.</li>
-      <li><strong>Requisitos:</strong> navegador moderno; no requiere Node, npm, base de datos ni conexión a internet.</li>
+      <li><strong>WebApp local:</strong> doble clic en <code>webapp/index.html</code> y elegir usuario.</li>
+      <li><strong>Servidor local opcional:</strong> cualquier servidor estático sobre <code>webapp/</code>, por ejemplo en el puerto 4173.</li>
+      <li><strong>En línea:</strong> la WebApp publicada está en <code>https://luisalfonsoarias0911-arch.github.io/torreja/webapp/</code>.</li>
+      <li><strong>Android:</strong> instala <code>mobile/RobleCo-1.0.apk</code> en un equipo con Android 7.0 o superior y abre la app.</li>
+      <li><strong>Requisitos:</strong> navegador moderno; no requiere Node, npm, base de datos ni conexión a internet. La APK solo necesita Android.</li>
     </ul>
 
     <h3>C. Inventario de archivos</h3>
     <table class="table-wrap">
       <thead><tr><th style="width:34%">Archivo</th><th>Responsabilidad</th><th class="num" style="width:10%">Líneas</th></tr></thead>
       <tbody>
-        <tr><td><code>index.html</code></td><td>Contenedor, orden de scripts y puntos de montaje.</td><td class="num">34</td></tr>
-        <tr><td><code>assets/css/styles.css</code></td><td>Sistema de diseño, componentes, responsive, login e impresión.</td><td class="num">1,945</td></tr>
-        <tr><td><code>assets/js/utils.js</code></td><td>Formato, fechas, modales, toasts, iconos, CSV y tickets.</td><td class="num">473</td></tr>
-        <tr><td><code>assets/js/db.js</code></td><td>Semilla, persistencia, reglas, permisos y CRUD de entidades.</td><td class="num">1,182</td></tr>
-        <tr><td><code>assets/js/charts.js</code></td><td>Gráficas SVG de área, barras y dona.</td><td class="num">195</td></tr>
-        <tr><td><code>assets/js/app.js</code></td><td>Login, sesión, navegación, guards y shell de la aplicación.</td><td class="num">602</td></tr>
-        <tr><td><code>views/panel.js</code></td><td>Resumen, indicadores y accesos rápidos.</td><td class="num">266</td></tr>
-        <tr><td><code>views/pos.js</code></td><td>Punto de venta, carrito, cobro y ticket.</td><td class="num">477</td></tr>
-        <tr><td><code>views/inventario.js</code></td><td>Catálogo, stock, entradas y exportación.</td><td class="num">447</td></tr>
-        <tr><td><code>views/clientes.js</code></td><td>Directorio, historial y venta desde ficha.</td><td class="num">290</td></tr>
-        <tr><td><code>views/proveedores.js</code></td><td>Compras, abonos, saldos y estado de cuenta.</td><td class="num">776</td></tr>
-        <tr><td><code>views/movimientos.js</code></td><td>Bitácora y ajustes de inventario.</td><td class="num">217</td></tr>
-        <tr><td><code>views/reportes.js</code></td><td>Análisis, gráficas, CSV y detalle paginado.</td><td class="num">435</td></tr>
-        <tr><td><code>views/ajustes.js</code></td><td>Configuración, respaldo, importación y demo.</td><td class="num">208</td></tr>
-        <tr><td><code>views/usuarios.js</code></td><td>Cuentas, PIN, roles y matriz de permisos.</td><td class="num">225</td></tr>
-        <tr><td><strong>Total</strong></td><td>HTML, CSS y JavaScript; no incluye README ni este informe.</td><td class="num"><strong>7,772</strong></td></tr>
+        <tr><td><code>webapp/index.html</code></td><td>Contenedor, orden de scripts y puntos de montaje.</td><td class="num">34</td></tr>
+        <tr><td><code>webapp/assets/css/styles.css</code></td><td>Sistema de diseño, componentes, responsive, login e impresión.</td><td class="num">1,945</td></tr>
+        <tr><td><code>webapp/assets/js/utils.js</code></td><td>Formato, fechas, modales, toasts, iconos, CSV y tickets.</td><td class="num">484</td></tr>
+        <tr><td><code>webapp/assets/js/db.js</code></td><td>Semilla, persistencia, reglas, permisos y CRUD de entidades.</td><td class="num">1,182</td></tr>
+        <tr><td><code>webapp/assets/js/charts.js</code></td><td>Gráficas SVG de área, barras y dona.</td><td class="num">195</td></tr>
+        <tr><td><code>webapp/assets/js/app.js</code></td><td>Login, sesión, navegación, guards y shell de la aplicación.</td><td class="num">602</td></tr>
+        <tr><td><code>webapp/assets/js/views/panel.js</code></td><td>Resumen, indicadores y accesos rápidos.</td><td class="num">266</td></tr>
+        <tr><td><code>webapp/assets/js/views/pos.js</code></td><td>Punto de venta, carrito, cobro y ticket.</td><td class="num">477</td></tr>
+        <tr><td><code>webapp/assets/js/views/inventario.js</code></td><td>Catálogo, stock, entradas y exportación.</td><td class="num">447</td></tr>
+        <tr><td><code>webapp/assets/js/views/clientes.js</code></td><td>Directorio, historial y venta desde ficha.</td><td class="num">290</td></tr>
+        <tr><td><code>webapp/assets/js/views/proveedores.js</code></td><td>Compras, abonos, saldos y estado de cuenta.</td><td class="num">776</td></tr>
+        <tr><td><code>webapp/assets/js/views/movimientos.js</code></td><td>Bitácora y ajustes de inventario.</td><td class="num">217</td></tr>
+        <tr><td><code>webapp/assets/js/views/reportes.js</code></td><td>Análisis, gráficas, CSV y detalle paginado.</td><td class="num">435</td></tr>
+        <tr><td><code>webapp/assets/js/views/ajustes.js</code></td><td>Configuración, respaldo, importación y demo.</td><td class="num">208</td></tr>
+        <tr><td><code>webapp/assets/js/views/usuarios.js</code></td><td>Cuentas, PIN, roles y matriz de permisos.</td><td class="num">225</td></tr>
+        <tr><td><strong>Total</strong></td><td>HTML, CSS y JavaScript de la WebApp; no incluye README, informe ni app móvil.</td><td class="num"><strong>7,783</strong></td></tr>
       </tbody>
     </table>
 
@@ -1466,7 +1481,22 @@ ventas de muebles/
     </table>
     <p class="table-note">Cifras de la base de demostración al 7 de diciembre de 2026. Cambian con el uso y no representan resultados reales del negocio.</p>
 
-    <h3>E. Glosario</h3>
+    <h3>E. Aplicación móvil Android</h3>
+    <p>La APK de Roble &amp; Co. es un contenedor WebView construido en Java con Gradle 8.7 y Android SDK 34. Reutiliza la WebApp sin duplicar el código en el repositorio: una tarea de Gradle copia <code>webapp/</code> a los assets antes de compilar.</p>
+    <table class="table-wrap">
+      <tbody>
+        <tr><td style="width:26%"><strong>Paquete</strong></td><td><code>com.robleco.app</code> · versión 1.0 (código 1)</td></tr>
+        <tr><td><strong>Compatibilidad</strong></td><td>Android 7.0 o superior (API 24); compilada y dirigida a API 34.</td></tr>
+        <tr><td><strong>APK</strong></td><td><code>mobile/RobleCo-1.0.apk</code> · 131,963 bytes · firma de depuración.</td></tr>
+        <tr><td><strong>Carga en línea</strong></td><td><code>https://luisalfonsoarias0911-arch.github.io/torreja/webapp/</code></td></tr>
+        <tr><td><strong>Modo sin conexión</strong></td><td>Copia local en <code>assets/www/</code>, activada si la red falla o tarda más de 6 segundos.</td></tr>
+        <tr><td><strong>Impresión</strong></td><td><code>AndroidBridge.printTicket()</code> envía el HTML del ticket a <code>PrintManager</code>.</td></tr>
+        <tr><td><strong>Datos</strong></td><td><code>localStorage</code> del WebView, por dispositivo; sin backend ni sincronización.</td></tr>
+      </tbody>
+    </table>
+    <p class="table-note">La APK se verificó con <code>aapt</code> y <code>apksigner</code>: paquete, versión, SDK, actividad de inicio, firma y contenido de los assets. La instalación en un dispositivo físico queda como prueba pendiente. Para publicar en Google Play haría falta una firma de release.</p>
+
+    <h3>F. Glosario</h3>
     <table class="table-wrap">
       <tbody>
         <tr><td style="width:20%"><strong>SPA</strong></td><td>Aplicación de una sola página que cambia de vista sin recargar el navegador.</td></tr>
@@ -1481,14 +1511,14 @@ ventas de muebles/
       </tbody>
     </table>
 
-    <h3>F. Sobre este informe</h3>
-    <p class="small muted">Elaborado a partir de la revisión del código fuente, la inspección de la base de demostración y recorridos funcionales en Chromium sobre Windows. Fecha de corte: 7 de diciembre de 2026. Versión 1.0. Las recomendaciones son de carácter técnico y operativo; no constituyen asesoría fiscal ni legal.</p>
+    <h3>G. Sobre este informe</h3>
+    <p class="small muted">Elaborado a partir de la revisión del código fuente, la inspección de la base de demostración, recorridos funcionales en Chromium sobre Windows y la compilación de la APK con Gradle 8.7 y Android SDK 34. Fecha de corte: 7 de diciembre de 2026. Versión 1.1. Las recomendaciones son de carácter técnico y operativo; no constituyen asesoría fiscal ni legal.</p>
   </section>
 
   <footer class="doc-footer">
     <div>
       <b>Roble &amp; Co. · Informe de la aplicación</b><br>
-      Documento interno · Versión 1.0 · 7 de diciembre de 2026
+      Documento interno · Versión 1.1 · 7 de diciembre de 2026
     </div>
     <div class="right">
       Ventas &amp; Inventario<br>

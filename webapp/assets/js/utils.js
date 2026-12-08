@@ -427,12 +427,7 @@ window.M = window.M || {};
       '</div>';
   };
 
-  M.printTicket = function (venta) {
-    var win = window.open('', '_blank', 'width=460,height=680');
-    if (!win) {
-      M.toast('Permite las ventanas emergentes para imprimir el ticket.', 'warning');
-      return;
-    }
+  M.ticketDocument = function (venta) {
     var css = '' +
       '*{box-sizing:border-box}body{font-family:"Inter",system-ui,Segoe UI,sans-serif;color:#24201c;margin:0;padding:24px;background:#fff}' +
       '.ticket-doc{max-width:360px;margin:0 auto;font-size:12px}' +
@@ -459,8 +454,24 @@ window.M = window.M || {};
       '.t-foot p{margin:3px 0;font-size:11px}' +
       '.t-small{font-size:9px!important;color:#a2988a}' +
       '@media print{body{padding:0}.ticket-doc{max-width:none}}';
+    return '<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>' + M.esc(venta.folio) + '</title><style>' + css + '</style></head><body>' + M.ticketHTML(venta, true) + '</body></html>';
+  };
+
+  M.printTicket = function (venta) {
+    var doc = M.ticketDocument(venta);
+    if (window.AndroidBridge && typeof window.AndroidBridge.printTicket === 'function') {
+      try {
+        window.AndroidBridge.printTicket(doc);
+        return;
+      } catch (e) {}
+    }
+    var win = window.open('', '_blank', 'width=460,height=680');
+    if (!win) {
+      M.toast('Permite las ventanas emergentes para imprimir el ticket.', 'warning');
+      return;
+    }
     win.document.open();
-    win.document.write('<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>' + M.esc(venta.folio) + '</title><style>' + css + '</style></head><body>' + M.ticketHTML(venta, true) + '</body></html>');
+    win.document.write(doc);
     win.document.close();
     win.focus();
     setTimeout(function () { try { win.print(); } catch (e) {} }, 350);

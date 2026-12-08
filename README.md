@@ -1,34 +1,23 @@
-# Roble & Co. · Sistema de ventas e inventario
+# Roble & Co. · Proyecto de ventas e inventario
 
-Aplicación web local para una mueblería: punto de venta, control de inventario, clientes, proveedores, cuentas por pagar, movimientos, reportes y respaldos. Está hecha con HTML, CSS y JavaScript sin dependencias ni instalación.
+Entrega del **Corte I** para la mueblería Roble & Co.: informe del proyecto, aplicación web y aplicación móvil Android.
 
-## Cómo abrirla
+## Contenido del repositorio
 
-1. Abre la carpeta `ventas de muebles`.
-2. Haz doble clic en `index.html`.
-3. Elige tu usuario, escribe tu PIN de 4 dígitos y entra.
-
-La app funciona directamente con `file://`, sin instalación ni compilación. También puedes servirla con cualquier servidor estático. No necesita internet; solo las tipografías se cargan de Google Fonts y, si no hay conexión, se usan las del sistema.
-
-## Acceso por roles
-
-El sistema pide identificar a la persona antes de entrar. Cada usuario tiene un **PIN de 4 dígitos** y un rol que define qué módulos ve y qué puede modificar. Los permisos se validan al iniciar sesión, al navegar y en cada acción de escritura: ocultar un botón no es la única protección.
-
-| Rol | Puede ver | Puede editar |
+| Carpeta | Entrega | Acceso |
 | --- | --- | --- |
-| **Administrador** | Todo | Todo, incluidos usuarios y ajustes |
-| **Ventas / Cajero** | Panel, punto de venta, inventario y clientes | Ventas y clientes |
-| **Almacén** | Panel, inventario, proveedores y movimientos | Inventario, proveedores y movimientos |
-| **Gerente** | Panel, inventario, clientes, proveedores, movimientos y reportes | Solo consulta |
+| [`informe/`](informe/) | Informe del Proyecto | [HTML](informe/Informe-Roble-Co.html) · [PDF](informe/Informe-Roble-Co.pdf) |
+| [`webapp/`](webapp/) | Proyecto WebApps | [Abrir aplicación](webapp/index.html) · [Documentación](webapp/README.md) |
+| [`mobile/`](mobile/) | Proyecto Mobile App | [Descargar APK](mobile/RobleCo-1.0.apk) · [Código fuente](mobile/source/) · [Documentación](mobile/README.md) |
 
-Notas de acceso:
+## Acceso en línea
 
-- El cajero puede **consultar** el inventario, pero no crear productos, registrar entradas ni ajustar stock. Tampoco ve costos ni márgenes.
-- Proveedores, reportes, usuarios y ajustes quedan fuera del alcance del rol de ventas.
-- Solo un administrador puede cancelar ventas y gestionar cuentas.
-- Al cerrar la pestaña se cierra la sesión. El acceso se guarda en `sessionStorage`, no de forma permanente.
+- **Página de entrega:** https://luisalfonsoarias0911-arch.github.io/torreja/
+- **Informe:** https://luisalfonsoarias0911-arch.github.io/torreja/informe/Informe-Roble-Co.html
+- **WebApp:** https://luisalfonsoarias0911-arch.github.io/torreja/webapp/
+- **APK:** https://luisalfonsoarias0911-arch.github.io/torreja/mobile/RobleCo-1.0.apk
 
-### Usuarios de demostración
+## Usuarios de demostración
 
 | Usuario | Rol | PIN |
 | --- | --- | --- |
@@ -37,78 +26,36 @@ Notas de acceso:
 | Mariana Solís | Almacén | `2222` |
 | Rafael Ortega | Gerente | `3333` |
 
-Cambia estos PIN y crea tus propios usuarios desde **Usuarios y roles** antes de usar la app con información real.
-
-### Sobre la seguridad
-
-Los PIN se guardan en el almacenamiento local del navegador, en texto plano, igual que el resto de los datos. Este control de acceso sirve para separar responsabilidades dentro de un equipo y evitar cambios accidentales; **no es cifrado ni protección contra alguien con acceso físico al equipo o al navegador**. Para un uso con datos sensibles, protege el equipo con su propia cuenta de usuario y respaldos.
+Cambia estos PIN y crea usuarios reales desde **Usuarios y roles** antes de capturar información real.
 
 ## Qué incluye
 
-- **Panel**: ventas de hoy, ingresos de 30 días, ticket promedio, alertas de stock, gráfica de ingresos, últimas ventas e inventario por categoría.
-- **Punto de venta**: búsqueda y filtros por categoría, carrito, cantidades, descuento porcentual, cliente, formas de pago (efectivo, tarjeta, transferencia, MSI), cálculo de cambio, ticket imprimible y descuento automático de inventario.
-- **Inventario**: alta, edición y eliminación de productos, SKU único, costos, precios, márgenes, stock mínimo, entradas de mercancía, exportación a CSV y filtros por estado.
-- **Clientes**: directorio, historial de compras, ticket promedio, total comprado y creación de una venta desde la ficha del cliente.
-- **Proveedores**: directorio, compras de contado o a crédito, entrada automática de stock, abonos, estado de cuenta, saldo pendiente y vencimientos por proveedor.
-- **Movimientos**: bitácora de entradas, ventas, ajustes y cancelaciones, con filtros y ajuste manual de stock.
-- **Reportes**: rangos de fechas y atajos (7/30/90 días, mes, todo), ingresos, utilidad, margen, ventas por día, productos más vendidos, categorías, formas de pago, exportación a CSV y detalle de ventas con búsqueda y paginación.
-- **Ajustes**: datos de la tienda, IVA, moneda, folio, mensaje del ticket, respaldo JSON, importación, restauración de datos demo y borrado total.
-- **Usuarios y roles**: alta, edición y baja de cuentas, PIN de 4 dígitos, roles con permisos por módulo y matriz de acceso visible.
+- **WebApp:** panel, punto de venta, inventario, clientes, proveedores, movimientos, reportes, usuarios con roles y ajustes con respaldo JSON.
+- **Acceso:** usuario + PIN de 4 dígitos; roles Administrador, Ventas, Almacén y Gerente.
+- **Mobile App:** APK Android que carga la WebApp publicada y conserva una copia local para operar sin internet. Incluye impresión de tickets mediante el diálogo de Android.
+- **Informe:** 12 secciones y 7 anexos con alcance, arquitectura, modelo de datos, pruebas, riesgos y recomendaciones.
 
-## Dónde se guardan los datos
+## Cómo abrir la WebApp localmente
 
-Todo se guarda en el **almacenamiento local del navegador** (`localStorage`) bajo la clave `robleco_erp_v1`.
+La WebApp funciona con doble clic en `webapp/index.html` o mediante un servidor estático:
 
-- No se envía información a ningún servidor.
-- Los datos son de ese navegador y de ese equipo. Si usas otro navegador o borras los datos del sitio, no aparecerán.
-- Abrir el archivo desde otra ruta puede crear un almacenamiento distinto; conserva la carpeta en su lugar.
-
-### Respaldo
-
-En **Ajustes → Respaldo y datos**:
-
-- **Descargar respaldo**: genera un archivo `.json` con productos, ventas, clientes, proveedores, compras, abonos, movimientos y configuración.
-- **Importar respaldo**: reemplaza los datos actuales por los del archivo.
-- **Restaurar datos de ejemplo**: vuelve al catálogo y las ventas de demostración.
-- **Borrar todos los datos**: deja el sistema vacío para empezar de cero.
-
-Descarga un respaldo con frecuencia y antes de limpiar el navegador.
-
-## Consejos de uso
-
-- Los precios capturados **incluyen IVA** (16% por defecto). El ticket desglosa el IVA incluido.
-- El folio de venta se incrementa automáticamente; puedes ajustar el siguiente folio en Ajustes.
-- Cada venta descuenta stock y genera un movimiento. Cancelar una venta devuelve las piezas al inventario.
-- Si editas el stock desde la ficha de un producto, se registra como ajuste en el historial.
-- En **Proveedores** puedes registrar compras de contado o a crédito. Las compras a crédito generan un saldo y una fecha de vencimiento; los abonos se aplican a la compra que elijas.
-- En el punto de venta puedes presionar `/` para enfocar la búsqueda.
-- En la pantalla de acceso puedes elegir usuario con las flechas y capturar el PIN con el teclado numérico.
-- Los tickets se imprimen con el diálogo del navegador; permite las ventanas emergentes si no se abre.
-
-## Estructura
-
-```
-index.html
-README.md
-assets/
-  css/styles.css
-  js/
-    utils.js        Utilidades, formato, modales, toasts y tickets
-    db.js           Datos demo, almacenamiento y reglas de negocio
-    charts.js       Gráficas SVG (área, barras, dona)
-    app.js          Navegación, shell y arranque
-    views/
-      panel.js
-      pos.js
-      inventario.js
-      clientes.js
-      proveedores.js
-      movimientos.js
-      reportes.js
-      ajustes.js
-      usuarios.js     Usuarios, PIN y matriz de roles
+```powershell
+cd webapp
+python -m http.server 4173
 ```
 
-## Datos de ejemplo
+Luego abre `http://localhost:4173/`.
 
-La demostración incluye 16 productos, 6 clientes, 5 proveedores y 66 ventas de los últimos 75 días, con 5 productos en stock crítico para probar las alertas. También incluye compras a crédito con abonos y vencimientos para probar las cuentas por pagar. Puedes reemplazarlos por tu información real desde Ajustes o borrando todos los datos.
+## Arquitectura y datos
+
+La WebApp es una SPA estática de HTML, CSS y JavaScript, sin framework ni compilación. Guarda todo el estado en `localStorage` bajo la clave `robleco_erp_v1`.
+
+La APK es un contenedor WebView de la misma aplicación. Carga la versión publicada en GitHub Pages y, si no hay conexión, sirve la copia empaquetada. **No existe un backend compartido:** los datos de la APK viven en el dispositivo y no se sincronizan con el navegador de otro equipo. Para respaldar, usa **Ajustes → Respaldo y datos → Descargar respaldo**.
+
+## Seguridad
+
+Los PIN se guardan en texto plano dentro del almacenamiento local y los permisos se validan en el cliente. Es un control operativo para separar responsabilidades y evitar cambios accidentales, **no una autenticación robusta**. Consulta la sección 09 del informe para los riesgos y las recomendaciones.
+
+## Créditos
+
+Proyecto académico desarrollado para Roble & Co. · Diciembre de 2026 · MXN con IVA del 16% incluido.

@@ -1,0 +1,1966 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Base de datos, dominio y SGBD · Roble &amp; Co.</title>
+<meta name="description" content="Informe de base de datos para Roble & Co.: diagnóstico del almacenamiento local, dominios, SGBD PostgreSQL, independencia de datos, propiedades, cumplimiento y plan de implementación.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #ebe3d8;
+    --surface: #fffdfa;
+    --surface-2: #faf6ef;
+    --surface-3: #f4eee5;
+    --ink: #241f1a;
+    --ink-2: #4a4037;
+    --muted: #857a6d;
+    --muted-2: #a2988a;
+    --line: #e7ded2;
+    --line-soft: #f0e9df;
+    --brand: #6d4a33;
+    --brand-deep: #52351f;
+    --accent: #b9613c;
+    --accent-soft: #f7e6dd;
+    --green: #3f7457;
+    --green-soft: #e4efe8;
+    --blue: #3d6275;
+    --blue-soft: #e5edf1;
+    --amber: #8a611f;
+    --amber-soft: #f6ecd6;
+    --red: #9b3f35;
+    --red-soft: #f7e2df;
+    --serif: "Fraunces", ui-serif, Georgia, "Times New Roman", serif;
+    --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: "Cascadia Code", Consolas, "Courier New", monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.62;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection { background: #e7d3c0; }
+  p { margin: 0 0 10px; }
+  strong { font-weight: 600; }
+  a { color: var(--brand); }
+
+  .sheet {
+    width: min(960px, 100%);
+    margin: 34px auto;
+    background: var(--surface);
+    border-radius: 20px;
+    box-shadow: 0 30px 80px -36px rgba(32, 23, 14, .45);
+    overflow: hidden;
+  }
+
+  /* ---------- Portada ---------- */
+  .cover {
+    position: relative;
+    overflow: hidden;
+    min-height: 660px;
+    display: flex;
+    flex-direction: column;
+    padding: 58px 62px 42px;
+    color: #f7ede1;
+    background:
+      radial-gradient(760px 460px at 88% -12%, rgba(185, 97, 60, .38), transparent 62%),
+      radial-gradient(620px 420px at -8% 108%, rgba(215, 168, 119, .17), transparent 60%),
+      linear-gradient(155deg, #241d16 0%, #1d1812 58%, #17130f 100%);
+  }
+  .cover::before {
+    content: "";
+    position: absolute;
+    width: 470px;
+    height: 470px;
+    right: -170px;
+    top: -130px;
+    border-radius: 50%;
+    border: 1px solid rgba(247, 237, 225, .10);
+    box-shadow: 0 0 0 40px rgba(247, 237, 225, .035), 0 0 0 120px rgba(247, 237, 225, .022);
+  }
+  .cover > * { position: relative; z-index: 1; }
+  .cover-brand { display: flex; align-items: center; gap: 13px; margin-bottom: 50px; }
+  .brand-mark {
+    width: 46px;
+    height: 46px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    background: #f6ece0;
+    color: var(--brand-deep);
+    font-family: var(--serif);
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -.04em;
+  }
+  .brand-name { font-family: var(--serif); font-size: 20px; font-weight: 600; line-height: 1.1; color: #fbf4ea; }
+  .brand-sub { font-size: 9.5px; letter-spacing: .18em; text-transform: uppercase; color: rgba(247, 237, 225, .56); margin-top: 4px; }
+  .cover-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: #d9b79b;
+    margin-bottom: 18px;
+  }
+  .cover-eyebrow::before { content: ""; width: 26px; height: 1px; background: #b9613c; }
+  .cover h1 {
+    margin: 0;
+    max-width: 690px;
+    font-family: var(--serif);
+    font-size: 50px;
+    line-height: 1.05;
+    font-weight: 600;
+    letter-spacing: -.025em;
+    color: #fbf4ea;
+  }
+  .cover h1 em { font-style: italic; color: #d9a273; }
+  .cover-sub {
+    max-width: 540px;
+    margin-top: 19px;
+    font-size: 14.5px;
+    line-height: 1.62;
+    color: rgba(247, 237, 225, .72);
+  }
+  .cover-meta {
+    margin-top: auto;
+    padding-top: 46px;
+    display: grid;
+    grid-template-columns: 1.15fr .95fr .85fr .65fr;
+    gap: 18px;
+    border-top: 1px solid rgba(247, 237, 225, .16);
+  }
+  .cover-meta dt {
+    font-size: 9px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: rgba(247, 237, 225, .48);
+    margin-bottom: 5px;
+  }
+  .cover-meta dd { margin: 0; font-size: 12px; line-height: 1.45; color: rgba(251, 244, 234, .92); }
+  .cover-foot {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    margin-top: 22px;
+    font-size: 9.5px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: rgba(247, 237, 225, .38);
+  }
+
+  /* ---------- Índice ---------- */
+  .toc { padding: 46px 62px 26px; }
+  .toc-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .toc-head h2 {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 30px;
+    font-weight: 600;
+    letter-spacing: -.02em;
+  }
+  .toc-head span { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); padding-bottom: 5px; }
+  .toc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 42px; margin-top: 8px; }
+  .toc-item {
+    display: flex;
+    gap: 13px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--line-soft);
+    font-size: 12.5px;
+    color: var(--ink-2);
+    text-decoration: none;
+  }
+  .toc-num { flex: none; width: 24px; font-family: var(--serif); font-size: 12px; font-weight: 600; color: var(--accent); padding-top: 1px; }
+  .toc-item b { font-weight: 500; }
+  .toc-item small { display: block; font-size: 10.3px; color: var(--muted); line-height: 1.4; margin-top: 1px; }
+  .toc-extra {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+    margin-top: 26px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+  }
+  .te-label { display: block; font-size: 9px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
+  .toc-extra p { margin: 0; font-size: 10.8px; line-height: 1.55; color: var(--muted); }
+
+  /* ---------- Secciones ---------- */
+  .section { padding: 38px 62px 12px; }
+  .section + .section { border-top: 1px solid var(--line-soft); }
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+  .eyebrow::before { content: ""; width: 18px; height: 1px; background: var(--accent); }
+  h2 {
+    margin: 0 0 12px;
+    font-family: var(--serif);
+    font-size: 30px;
+    font-weight: 600;
+    line-height: 1.16;
+    letter-spacing: -.022em;
+  }
+  h2 .h-num { font-size: 14px; font-weight: 500; color: var(--muted-2); margin-right: 8px; letter-spacing: 0; vertical-align: 2px; }
+  h3 { margin: 23px 0 8px; font-size: 14.5px; font-weight: 600; letter-spacing: -.01em; }
+  h4 { margin: 16px 0 5px; font-size: 12.5px; font-weight: 600; color: var(--brand-deep); }
+  .lead { font-size: 14.8px; line-height: 1.65; color: var(--ink-2); max-width: 790px; }
+  .muted { color: var(--muted); }
+  .small { font-size: 12px; }
+  .tiny { font-size: 10.5px; }
+  .mt-0 { margin-top: 0; }
+  .mb-0 { margin-bottom: 0; }
+
+  /* ---------- Respuestas / tarjetas ---------- */
+  .answers { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0 18px; }
+  .answer {
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 13px 15px 12px;
+  }
+  .answer .q {
+    display: block;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: .11em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+  .answer b { display: block; font-size: 13.5px; line-height: 1.35; color: var(--ink); margin-bottom: 4px; }
+  .answer p { margin: 0; font-size: 11.6px; line-height: 1.52; color: var(--muted); }
+
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0 16px; }
+  .cards.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .card {
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 13px 14px 11px;
+  }
+  .card h3 { margin: 0 0 5px; font-size: 12.5px; }
+  .card p { margin: 0; font-size: 11.6px; line-height: 1.5; color: var(--muted); }
+  .card .n {
+    display: inline-grid;
+    place-items: center;
+    width: 21px;
+    height: 21px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 10px;
+    font-weight: 700;
+    margin-right: 6px;
+    vertical-align: -3px;
+  }
+
+  /* ---------- KPI ---------- */
+  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; margin: 16px 0 20px; }
+  .kpi { background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px 12px 10px; }
+  .kpi b { display: block; font-family: var(--serif); font-size: 24px; font-weight: 600; line-height: 1; color: var(--brand); letter-spacing: -.03em; margin-bottom: 5px; }
+  .kpi span { display: block; font-size: 9.8px; line-height: 1.35; color: var(--muted); }
+
+  /* ---------- Tablas ---------- */
+  .table-wrap { margin: 12px 0 18px; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; line-height: 1.48; }
+  th {
+    text-align: left;
+    font-size: 9.3px;
+    font-weight: 600;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-bottom: 1px solid var(--line);
+    padding: 8px 9px;
+    vertical-align: bottom;
+  }
+  td { padding: 8px 9px; border-bottom: 1px solid var(--line-soft); vertical-align: top; color: var(--ink-2); }
+  td strong { color: var(--ink); }
+  tr:last-child td { border-bottom: 0; }
+  .num { text-align: right; white-space: nowrap; }
+  .center { text-align: center; }
+  .table-note { font-size: 10.3px; line-height: 1.5; color: var(--muted); margin: -8px 0 16px; }
+  .compact td, .compact th { padding-top: 5px; padding-bottom: 5px; }
+
+  /* ---------- Etiquetas de estado ---------- */
+  .st {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .02em;
+    white-space: nowrap;
+  }
+  .st.no { background: var(--red-soft); color: var(--red); }
+  .st.part { background: var(--amber-soft); color: var(--amber); }
+  .st.yes { background: var(--green-soft); color: var(--green); }
+  .tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 9px;
+    font-weight: 600;
+    white-space: nowrap;
+    background: var(--surface-3);
+    color: var(--muted);
+  }
+  .tag.g { background: var(--green-soft); color: var(--green); }
+  .tag.b { background: var(--blue-soft); color: var(--blue); }
+  .tag.a { background: var(--amber-soft); color: var(--amber); }
+
+  /* ---------- Callouts ---------- */
+  .callout {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 12px 15px;
+    border-radius: 11px;
+    border: 1px solid transparent;
+    margin: 14px 0;
+    font-size: 12px;
+    line-height: 1.55;
+  }
+  .callout .bar { flex: none; width: 3px; align-self: stretch; border-radius: 3px; background: currentColor; opacity: .75; margin-top: 2px; }
+  .callout b { display: block; margin-bottom: 2px; }
+  .callout.info { background: var(--blue-soft); border-color: #d3e1e7; color: #35586a; }
+  .callout.warn { background: var(--amber-soft); border-color: #eeddb6; color: #7d5d1d; }
+  .callout.danger { background: var(--red-soft); border-color: #eed3ce; color: #8b3c32; }
+  .callout.ok { background: var(--green-soft); border-color: #d2e4d8; color: #356149; }
+  .callout > div { min-width: 0; }
+
+  /* ---------- Listas ---------- */
+  .bullets { margin: 8px 0 14px; padding-left: 18px; }
+  .bullets li { margin-bottom: 6px; color: var(--ink-2); }
+  .bullets li::marker { color: var(--accent); }
+  .checklist { list-style: none; margin: 8px 0 14px; padding: 0; }
+  .checklist li { position: relative; padding-left: 23px; margin-bottom: 7px; color: var(--ink-2); font-size: 12.5px; }
+  .checklist li::before {
+    content: "✓";
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 15px;
+    height: 15px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--green-soft);
+    color: var(--green);
+    font-size: 8px;
+    font-weight: 700;
+  }
+
+  code {
+    font-family: var(--mono);
+    font-size: .88em;
+    background: var(--surface-3);
+    padding: 1px 5px;
+    border-radius: 5px;
+    color: var(--brand-deep);
+  }
+  pre {
+    margin: 9px 0 15px;
+    padding: 13px 16px;
+    background: #211b15;
+    color: #e9dfd2;
+    border-radius: 10px;
+    font-family: var(--mono);
+    font-size: 10.2px;
+    line-height: 1.55;
+    overflow-x: auto;
+    white-space: pre-wrap;
+  }
+  pre .c { color: #a99a88; }
+  pre .k { color: #e7c9a8; }
+  pre .s { color: #b9d4b0; }
+  .code-label {
+    display: inline-block;
+    font-size: 8.5px;
+    font-weight: 600;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 8px 0 -5px;
+  }
+
+  /* ---------- Dominios ---------- */
+  .domains { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin: 13px 0 16px; }
+  .domain { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .domain code { display: inline-block; font-size: 10.5px; font-weight: 600; background: var(--accent-soft); color: var(--brand-deep); margin-bottom: 3px; }
+  .domain p { margin: 0; font-size: 10.8px; line-height: 1.45; color: var(--muted); }
+  .domain p b { color: var(--ink-2); font-weight: 600; }
+
+  /* ---------- Arquitectura ---------- */
+  .arch { display: flex; align-items: stretch; gap: 0; margin: 16px 0 8px; flex-wrap: wrap; }
+  .arch-box { flex: 1 1 0; min-width: 120px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 10px 9px; text-align: center; }
+  .arch-box b { display: block; font-size: 11.3px; color: var(--ink); margin-bottom: 2px; }
+  .arch-box span { display: block; font-size: 9.3px; line-height: 1.35; color: var(--muted); }
+  .arch-arrow { flex: none; width: 26px; display: grid; place-items: center; color: var(--muted-2); font-size: 13px; }
+  .arch-support { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 8px; }
+  .arch-support span { font-size: 9.2px; color: var(--muted); background: var(--surface-3); border-radius: 999px; padding: 3px 9px; }
+
+  /* ---------- Figuras ---------- */
+  .figure { margin: 14px 0 18px; padding: 12px 12px 8px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; }
+  .figure svg { display: block; width: 100%; height: auto; }
+  .figure figcaption { font-size: 9.8px; line-height: 1.45; color: var(--muted); padding: 8px 4px 2px; }
+  .figure figcaption b { color: var(--ink-2); font-weight: 600; }
+
+  /* ---------- Dos columnas ---------- */
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 12px 0; }
+  .split > div { min-width: 0; }
+
+  /* ---------- Reglas / timeline ---------- */
+  .rules { margin: 10px 0 16px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .rule { display: flex; gap: 12px; padding: 9px 13px; border-bottom: 1px solid var(--line-soft); background: var(--surface); }
+  .rule:last-child { border-bottom: 0; }
+  .rule .rn { flex: none; font-family: var(--serif); font-size: 12px; font-weight: 600; color: var(--accent); width: 18px; padding-top: 1px; }
+  .rule b { display: block; font-size: 11.6px; color: var(--ink); margin-bottom: 1px; }
+  .rule p { margin: 0; font-size: 10.8px; line-height: 1.45; color: var(--muted); }
+
+  .phases { margin: 12px 0 16px; border-left: 2px solid var(--line); padding-left: 18px; }
+  .phase { position: relative; padding: 0 0 14px; }
+  .phase::before { content: ""; position: absolute; left: -24px; top: 5px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--accent); }
+  .phase b { display: block; font-size: 12px; color: var(--ink); }
+  .phase b span { font-weight: 500; color: var(--muted); font-size: 10px; margin-left: 6px; }
+  .phase p { margin: 1px 0 0; font-size: 11px; line-height: 1.45; color: var(--muted); }
+
+  /* ---------- Glosario ---------- */
+  .glossary { display: grid; grid-template-columns: 1fr 1fr; gap: 0 26px; margin: 10px 0 16px; }
+  .gloss { padding: 7px 0; border-bottom: 1px solid var(--line-soft); }
+  .gloss dt { font-size: 10.8px; font-weight: 600; color: var(--brand-deep); }
+  .gloss dd { margin: 0; font-size: 10.5px; line-height: 1.45; color: var(--muted); }
+
+  .end-note {
+    margin: 20px 0 0;
+    padding: 16px 18px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--surface-2), var(--surface-3));
+    border: 1px solid var(--line);
+    font-size: 12.3px;
+    color: var(--ink-2);
+  }
+  .end-note strong { color: var(--brand-deep); }
+
+  .doc-footer {
+    margin-top: 30px;
+    padding: 26px 62px 34px;
+    border-top: 1px solid var(--line);
+    background: var(--surface-2);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 30px;
+    font-size: 10px;
+    color: var(--muted);
+  }
+  .doc-footer b { color: var(--ink-2); font-weight: 600; }
+  .doc-footer .right { text-align: right; }
+
+  @media (max-width: 760px) {
+    .sheet { margin: 0; border-radius: 0; }
+    .cover { padding: 38px 24px 32px; min-height: 620px; }
+    .cover h1 { font-size: 37px; }
+    .cover-meta { grid-template-columns: 1fr 1fr; }
+    .toc, .section { padding-left: 24px; padding-right: 24px; }
+    .toc-grid, .answers, .cards, .cards.three, .domains, .split, .glossary { grid-template-columns: 1fr; }
+    .toc-extra { grid-template-columns: 1fr; gap: 14px; }
+    .kpis { grid-template-columns: 1fr 1fr; }
+    .arch { flex-direction: column; }
+    .arch-arrow { width: auto; height: 18px; transform: rotate(90deg); }
+    .doc-footer { padding-left: 24px; padding-right: 24px; flex-direction: column; }
+    .doc-footer .right { text-align: left; }
+    table { font-size: 11px; }
+    th, td { padding-left: 6px; padding-right: 6px; }
+  }
+
+  @media print {
+    @page { size: A4; margin: 15mm 14mm 17mm; }
+    body {
+      background: #fff;
+      font-size: 10.2pt;
+      line-height: 1.44;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .sheet { width: auto; margin: 0; border-radius: 0; box-shadow: none; overflow: visible; }
+    .cover {
+      min-height: 252mm;
+      padding: 20mm 16mm 16mm;
+      border-radius: 0;
+      page-break-after: always;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .cover h1 { font-size: 31pt; }
+    .cover-brand { margin-bottom: 36mm; }
+    .cover-sub { font-size: 10.8pt; }
+    .cover-meta { grid-template-columns: 1.15fr .95fr .85fr .65fr; }
+    .toc-grid, .answers, .cards, .domains, .split, .glossary { grid-template-columns: 1fr 1fr; }
+    .cards.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .toc { padding: 0 0 6mm; page-break-after: always; }
+    .toc-head h2 { font-size: 21pt; }
+    .toc-item { padding: 5.5px 0; }
+    .toc-extra { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8mm; margin-top: 13mm; padding-top: 5mm; }
+    .toc-extra p { font-size: 8pt; line-height: 1.5; }
+    .te-label { font-size: 6.8pt; }
+    .section { padding: 0 0 5mm; }
+    .section + .section { border-top: 0; }
+    .eyebrow { font-size: 7.4pt; margin-bottom: 4px; break-after: avoid; }
+    h2 { font-size: 18pt; margin-bottom: 7px; break-after: avoid; }
+    h3 { font-size: 10.3pt; margin: 13px 0 5px; break-after: avoid; }
+    h4 { font-size: 9pt; }
+    .lead { font-size: 10.6pt; line-height: 1.5; }
+    .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 9px 0 13px; }
+    .kpi { padding: 8px 9px; }
+    .kpi b { font-size: 18pt; }
+    .kpi span { font-size: 7.2pt; }
+    table { font-size: 8.5pt; line-height: 1.36; }
+    th { font-size: 6.8pt; padding: 5px 6px; }
+    td { padding: 5.5px 6px; }
+    thead { display: table-header-group; }
+    tr { break-inside: avoid; }
+    .table-wrap { break-inside: auto; }
+    .callout, .answer, .card, .domain, .figure, .rules, .rule, .end-note { break-inside: avoid; }
+    .callout { font-size: 8.7pt; padding: 8px 10px; margin: 8px 0; }
+    .answers, .cards, .domains { gap: 6px; margin: 8px 0 12px; }
+    .answer, .card, .domain { padding: 7px 9px; }
+    .answer b, .card h3 { font-size: 8.8pt; }
+    .answer p, .card p, .domain p { font-size: 7.6pt; line-height: 1.38; }
+    .bullets, .checklist { font-size: 9.3pt; }
+    pre { font-size: 7.1pt; padding: 7px 9px; line-height: 1.38; break-inside: avoid; }
+    .figure { padding: 7px 7px 4px; }
+    .figure figcaption { font-size: 7.3pt; padding: 5px 2px 1px; }
+    .code-label { display: block; break-after: avoid; page-break-after: avoid; }
+    .split { gap: 10px; }
+    .glossary { gap: 0 16px; }
+    .gloss { padding: 4px 0; }
+    .gloss dt { font-size: 7.8pt; }
+    .gloss dd { font-size: 7.4pt; }
+    .phases { padding-left: 14px; }
+    .phase { padding-bottom: 9px; }
+    .phase::before { left: -20px; }
+    .phase b { font-size: 8.6pt; }
+    .phase p { font-size: 7.7pt; }
+    .doc-footer { flex-direction: row; padding: 4mm 0 0; margin-top: 4mm; font-size: 7.4pt; }
+    .doc-footer .right { text-align: right; }
+    a { color: var(--ink-2); text-decoration: none; }
+    .page-break { page-break-before: always; }
+  }
+</style>
+</head>
+<body>
+<main class="sheet">
+  <!-- ============ PORTADA ============ -->
+  <header class="cover">
+    <div class="cover-brand">
+      <span class="brand-mark">R&amp;</span>
+      <div>
+        <div class="brand-name">Roble &amp; Co.</div>
+        <div class="brand-sub">Ventas &amp; Inventario</div>
+      </div>
+    </div>
+
+    <div class="cover-eyebrow">Informe técnico · Base de datos</div>
+    <h1>Una base de datos para <em>crecer sin perder el control.</em></h1>
+    <p class="cover-sub">Diagnóstico del almacenamiento local de la WebApp y la APK, y propuesta de una base de datos relacional en PostgreSQL para Roble &amp; Co.: dominio, SGBD, independencia de datos, propiedades y plan de implementación.</p>
+
+    <dl class="cover-meta">
+      <div>
+        <dt>Documento</dt>
+        <dd>Base de datos, dominio y SGBD</dd>
+      </div>
+      <div>
+        <dt>Autores</dt>
+        <dd>Luis Arias<br>Máximo Artigas</dd>
+      </div>
+      <div>
+        <dt>Fecha</dt>
+        <dd>Diciembre de 2026</dd>
+      </div>
+      <div>
+        <dt>Versión</dt>
+        <dd>1.0<br>Complementario</dd>
+      </div>
+    </dl>
+
+    <div class="cover-foot">
+      <span>Proyecto académico · Roble &amp; Co.</span>
+      <span>Documento complementario al Informe del Proyecto</span>
+    </div>
+  </header>
+
+  <!-- ============ ÍNDICE ============ -->
+  <section class="toc">
+    <div class="toc-head">
+      <h2>Contenido</h2>
+      <span>12 secciones · 3 anexos</span>
+    </div>
+
+    <div class="toc-grid">
+      <a class="toc-item" href="#resumen">
+        <span class="toc-num">01</span>
+        <span><b>Respuestas directas y resumen</b><small>Las preguntas del encargo, contestadas sin rodeos.</small></span>
+      </a>
+      <a class="toc-item" href="#actual">
+        <span class="toc-num">02</span>
+        <span><b>Cómo guarda los datos el sistema hoy</b><small>LocalStorage, APK y consecuencias de no tener servidor.</small></span>
+      </a>
+      <a class="toc-item" href="#base">
+        <span class="toc-num">03</span>
+        <span><b>La base de datos propuesta</b><small>Modelo relacional, entidades y normalización.</small></span>
+      </a>
+      <a class="toc-item" href="#dominios">
+        <span class="toc-num">04</span>
+        <span><b>Dominios de datos</b><small>Qué son, para qué sirven y cuáles se usarán.</small></span>
+      </a>
+      <a class="toc-item" href="#sgbd">
+        <span class="toc-num">05</span>
+        <span><b>SGBD: qué es y cuál se usará</b><small>PostgreSQL 16 frente a las alternativas.</small></span>
+      </a>
+      <a class="toc-item" href="#independencia">
+        <span class="toc-num">06</span>
+        <span><b>Independencia de datos</b><small>Niveles lógico y físico, y el caso actual.</small></span>
+      </a>
+      <a class="toc-item" href="#propiedades">
+        <span class="toc-num">07</span>
+        <span><b>Siete propiedades del sistema</b><small>Actualización, fallos, almacenamiento, consulta, reglas, acceso y recuperación.</small></span>
+      </a>
+      <a class="toc-item" href="#objetivos">
+        <span class="toc-num">08</span>
+        <span><b>Cinco objetivos de la base de datos</b><small>Redundancia, colaboración, seguridad, consistencia y administración.</small></span>
+      </a>
+      <a class="toc-item" href="#diagnostico">
+        <span class="toc-num">09</span>
+        <span><b>Diagnóstico de cumplimiento</b><small>Qué cumple hoy la implementación y qué no.</small></span>
+      </a>
+      <a class="toc-item" href="#diseno">
+        <span class="toc-num">10</span>
+        <span><b>Diseño relacional y reglas en SQL</b><small>Tablas, dominios, restricciones, disparadores y consultas.</small></span>
+      </a>
+      <a class="toc-item" href="#plan">
+        <span class="toc-num">11</span>
+        <span><b>Plan de implementación y migración</b><small>Cómo pasar de localStorage a PostgreSQL sin perder datos.</small></span>
+      </a>
+      <a class="toc-item" href="#conclusiones">
+        <span class="toc-num">12</span>
+        <span><b>Conclusiones</b><small>Qué se conserva, qué se cambia y qué falta.</small></span>
+      </a>
+    </div>
+
+    <div class="toc-extra">
+      <div>
+        <span class="te-label">Anexo A</span>
+        <p>Glosario de base de datos, SGBD, dominio, ACID, WAL y recuperación.</p>
+      </div>
+      <div>
+        <span class="te-label">Anexo B</span>
+        <p>Evidencias revisadas en el código de la WebApp y de la aplicación Android.</p>
+      </div>
+      <div>
+        <span class="te-label">Anexo C</span>
+        <p>Referencias técnicas y académicas que sustentan la propuesta.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 01 · RESUMEN ============ -->
+  <section class="section" id="resumen">
+    <div class="eyebrow">01 · Punto de partida</div>
+    <h2><span class="h-num">01</span>Respuestas directas y resumen</h2>
+    <p class="lead">Este documento responde, uno por uno, los puntos solicitados sobre la base de datos del sistema de Roble &amp; Co. También evalúa con honestidad la implementación actual: la WebApp y la APK funcionan, pero <strong>todavía no cuentan con una base de datos compartida ni con un SGBD</strong>.</p>
+
+    <div class="answers">
+      <div class="answer">
+        <span class="q">¿Qué base de datos se usará?</span>
+        <b>Una base de datos relacional llamada <code>robleco</code>.</b>
+        <p>Estará basada en el modelo relacional de E. F. Codd, con tablas, claves primarias y foráneas, y normalización hasta tercera forma normal (3FN). Se implementará sobre PostgreSQL 16.</p>
+      </div>
+      <div class="answer">
+        <span class="q">¿Qué es un dominio y cuál se usará?</span>
+        <b>El conjunto de valores válidos de un atributo.</b>
+        <p>Servirá para validar datos en el propio motor: montos no negativos, SKU con formato, correos, roles, estados de venta y métodos de pago. Se definen dominios reutilizables con <code>CREATE DOMAIN</code>.</p>
+      </div>
+      <div class="answer">
+        <span class="q">¿Qué SGBD se usará y qué es?</span>
+        <b>PostgreSQL 16, un SGBD objeto-relacional.</b>
+        <p>Es el software que crea, protege, consulta y recupera la base de datos. Se eligió por ser gratuito, ACID, seguro, extensible y adecuado para trabajo multiusuario.</p>
+      </div>
+      <div class="answer">
+        <span class="q">¿La versión actual cumple?</span>
+        <b>No. Cumple solo una parte mínima.</b>
+        <p>No existe servidor, API, base de datos central ni SGBD. Cada navegador o teléfono guarda un JSON en <code>localStorage</code>; los datos no se comparten y no hay respaldo automático.</p>
+      </div>
+    </div>
+
+    <div class="callout danger">
+      <span class="bar"></span>
+      <div><b>Precisión técnica importante</b>La WebApp guarda su estado en <code>localStorage</code> bajo la clave <code>robleco_erp_v1</code>. Eso es almacenamiento local del navegador, no una base de datos en el sentido formal. Decir que «la WebApp ya tiene base de datos» sería incorrecto: no hay tablas, claves, transacciones, usuarios de BD ni un motor que administre la información.</div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><b>17</b><span>Criterios de base de datos evaluados</span></div>
+      <div class="kpi"><b>0</b><span>Se cumplen por completo hoy</span></div>
+      <div class="kpi"><b>4</b><span>Se cumplen de forma parcial</span></div>
+      <div class="kpi"><b>13</b><span>No se cumplen</span></div>
+    </div>
+
+    <h3>Qué encontrará en este informe</h3>
+    <p>Primero se describe el almacenamiento actual y sus límites. Después se define la base de datos propuesta, los dominios y el SGBD. En seguida se explican la independencia de datos, las siete propiedades que debe tener el sistema y los cinco objetivos de una base de datos centralizada. La sección 09 concentra el diagnóstico de cumplimiento, con una tabla que marca <span class="st no">No cumple</span>, <span class="st part">Parcial</span> o <span class="st yes">Cumple</span> en cada punto. Finalmente se presenta el diseño relacional, las reglas en SQL, el plan de migración y las conclusiones.</p>
+
+    <h3>Alcance y método</h3>
+    <p>El diagnóstico se basa en la revisión del código entregado: <code>webapp/assets/js/db.js</code>, <code>webapp/assets/js/app.js</code>, <code>mobile/source/app/src/main/java/com/robleco/app/MainActivity.java</code> y los README del proyecto. También se tomaron como referencia los datos de la demostración: 16 productos, 8 categorías, 6 clientes, 5 proveedores, 8 compras, 66 ventas, 115 movimientos, 4 usuarios y 127 piezas en inventario. La propuesta es un diseño académico viable; no se presenta como una función ya implementada.</p>
+
+    <div class="callout info">
+      <span class="bar"></span>
+      <div><b>Documento complementario</b>Este informe no reemplaza al Informe del Proyecto. Lo amplía con el tema de base de datos, dominio y SGBD, y mantiene la misma identidad visual, el mismo contexto y la misma honestidad sobre las limitaciones de la entrega.</div>
+    </div>
+  </section>
+  <!-- ============ 02 · SITUACIÓN ACTUAL ============ -->
+  <section class="section" id="actual">
+    <div class="eyebrow">02 · Diagnóstico de partida</div>
+    <h2><span class="h-num">02</span>Cómo guarda los datos el sistema hoy</h2>
+    <p class="lead">La WebApp es una aplicación estática de HTML, CSS y JavaScript. No tiene backend ni servidor de base de datos: todo el estado se serializa como un único objeto JSON y se guarda en el almacenamiento del navegador. La APK es un contenedor WebView de esa misma aplicación, por lo que repite el mismo esquema en cada teléfono.</p>
+
+    <div class="arch">
+      <div class="arch-box">
+        <b>Navegador del mostrador</b>
+        <span>WebApp · Chrome / Edge<br>JSON local</span>
+      </div>
+      <div class="arch-arrow">✕</div>
+      <div class="arch-box">
+        <b>Teléfono del almacén</b>
+        <span>APK · WebView Android<br>JSON local</span>
+      </div>
+      <div class="arch-arrow">✕</div>
+      <div class="arch-box">
+        <b>Otro equipo</b>
+        <span>WebApp · otro navegador<br>JSON local</span>
+      </div>
+    </div>
+    <p class="table-note">Cada dispositivo es una isla: no hay un punto central donde se unan los datos. La «✕» representa la ausencia de sincronización, no un error de la interfaz.</p>
+
+    <div class="table-wrap">
+      <table class="compact">
+        <thead>
+          <tr><th>Componente</th><th>Implementación actual</th><th>Evidencia</th><th>Implicación</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Persistencia</strong></td><td>Un objeto JSON completo en <code>localStorage</code>, clave <code>robleco_erp_v1</code>.</td><td><code>db.js</code>: <code>loadDB()</code> y <code>persist()</code>.</td><td>No hay tablas, filas, claves ni transacciones.</td></tr>
+          <tr><td><strong>Sesión</strong></td><td>Identificador del usuario en <code>sessionStorage</code>, clave <code>robleco_sesion_v1</code>.</td><td><code>app.js</code>: inicio y cierre de sesión.</td><td>La sesión vive en la pestaña; no se valida en un servidor.</td></tr>
+          <tr><td><strong>Autenticación</strong></td><td>Se elige un usuario y se compara un PIN de cuatro dígitos en el cliente.</td><td><code>validarPin()</code> y arreglo <code>usuarios</code>.</td><td>Los PIN están en texto plano dentro del JSON.</td></tr>
+          <tr><td><strong>Permisos</strong></td><td>Mapa de roles y funciones <code>puede()</code> en JavaScript.</td><td><code>ROLES</code>, <code>PERMISOS</code> y <code>app.js</code>.</td><td>Se pueden saltar con las herramientas del navegador.</td></tr>
+          <tr><td><strong>Respaldo</strong></td><td>Exportación e importación manual de un archivo JSON.</td><td>Ajustes → Respaldo y datos.</td><td>Depende de que alguien lo haga; no es automático.</td></tr>
+          <tr><td><strong>APK</strong></td><td>WebView que carga la WebApp publicada o una copia local sin internet.</td><td><code>MainActivity.java</code> y <code>mobile/README.md</code>.</td><td>Mismos datos locales, pero aislados por dispositivo.</td></tr>
+          <tr><td><strong>Servidor / API</strong></td><td>No existe.</td><td>Arquitectura estática del repositorio.</td><td>No hay concurrencia, sincronización ni administración central.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Qué ocurre cuando se registra una venta</h3>
+    <div class="phases">
+      <div class="phase"><b>1. Captura <span>interfaz</span></b><p>El cajero elige productos, cantidades, cliente, descuento y método de pago.</p></div>
+      <div class="phase"><b>2. Validación en JavaScript <span>cliente</span></b><p><code>crearVenta()</code> revisa que haya stock suficiente y que el rol permita vender. La validación corre en el mismo navegador.</p></div>
+      <div class="phase"><b>3. Cálculo <span>cliente</span></b><p>Se obtienen subtotal, IVA del 16 %, descuento y total. El resultado se redondea a dos decimales.</p></div>
+      <div class="phase"><b>4. Inserción en memoria <span>objeto</span></b><p>La venta se agrega al arreglo <code>db.ventas</code>; sus productos quedan anidados dentro de <code>items</code>. También se crea un movimiento de inventario.</p></div>
+      <div class="phase"><b>5. Guardado completo <span>localStorage</span></b><p><code>persist()</code> convierte todo el estado a texto con <code>JSON.stringify()</code> y lo reescribe. No se guarda solo la venta: se reemplaza el documento entero.</p></div>
+      <div class="phase"><b>6. Alcance <span>un dispositivo</span></b><p>La venta ya existe únicamente en ese navegador. Otro equipo no la ve, aunque consulte el mismo sistema.</p></div>
+    </div>
+
+    <div class="callout warn">
+      <span class="bar"></span>
+      <div><b>El respaldo no sustituye a una base de datos</b>Exportar un JSON es útil para no perder el avance de la demostración, pero no permite que dos personas trabajen a la vez, no evita condiciones de carrera y no garantiza que el archivo importado cumpla las reglas del negocio. Un respaldo es una copia; una base de datos es la fuente de verdad.</div>
+    </div>
+
+    <h3>Lo que sí está bien resuelto</h3>
+    <ul class="checklist">
+      <li>La aplicación es funcional y cubre el flujo completo de ventas, inventario, compras, clientes, proveedores y reportes.</li>
+      <li>Existen reglas de negocio en JavaScript: stock suficiente, roles, folios, totales y abonos.</li>
+      <li>La interfaz separa responsabilidades por rol y ofrece respaldo manual en JSON.</li>
+      <li>La APK conserva una copia local que permite operar sin internet, una decisión útil para la demostración.</li>
+    </ul>
+    <p>El problema no es la interfaz ni la lógica comercial: es que esa lógica vive en el cliente y el dato vive en un solo dispositivo. Esa combinación es la que impide hablar de una base de datos compartida.</p>
+
+    <div class="callout danger">
+      <span class="bar"></span>
+      <div><b>Consecuencias directas del modelo actual</b>
+      <ul class="bullets" style="margin:6px 0 0">
+        <li><strong>Pérdida de información:</strong> borrar los datos del navegador, limpiar la caché o desinstalar la APK elimina la operación completa.</li>
+        <li><strong>Datos divergentes:</strong> dos dispositivos pueden tener inventarios distintos y ventas diferentes del mismo día.</li>
+        <li><strong>Sin concurrencia real:</strong> si dos cajas venden el último producto, ambas pueden registrarlo porque nadie coordina el stock.</li>
+        <li><strong>Sin auditoría:</strong> no hay un registro confiable de quién cambió qué y cuándo.</li>
+        <li><strong>Sin consultas:</strong> los reportes se calculan recorriendo arreglos en memoria, no con SQL sobre datos centralizados.</li>
+        <li><strong>Sin recuperación ante fallas:</strong> no hay WAL, respaldo automático ni restauración a un punto en el tiempo.</li>
+      </ul></div>
+    </div>
+  </section>
+  <!-- ============ 03 · BASE DE DATOS ============ -->
+  <section class="section" id="base">
+    <div class="eyebrow">03 · Diseño conceptual</div>
+    <h2><span class="h-num">03</span>La base de datos propuesta</h2>
+    <p class="lead">La base de datos que se usará se llamará <strong><code>robleco</code></strong>. Estará basada en el <strong>modelo relacional</strong> y organizada en tablas normalizadas hasta tercera forma normal. Su propósito es convertirse en la única fuente de verdad de ventas, inventario, compras, clientes y usuarios.</p>
+
+    <h3>Qué es una base de datos</h3>
+    <p>Una base de datos es una colección organizada de datos relacionados, con una estructura definida (esquema), reglas de integridad y metadatos que describen qué significan esos datos. No es un archivo suelto ni una carpeta de JSON: es un conjunto administrado por un software especializado que controla quién entra, qué puede modificar y cómo se recupera la información si algo falla.</p>
+    <p>En Roble &amp; Co., la base de datos reunirá el catálogo de muebles, existencias, costos, precios, clientes, proveedores, ventas, compras, abonos y movimientos. La aplicación dejará de ser dueña del dato y pasará a ser una clienta de la base de datos.</p>
+
+    <h3>En qué está basada</h3>
+    <p>El diseño se apoya en el modelo relacional propuesto por Edgar F. Codd en 1970. De la teoría de conjuntos toma la idea de relación (tabla) y de la lógica de primer orden toma la posibilidad de consultar y restringir datos mediante predicados. En términos prácticos, se traduce en cinco decisiones:</p>
+
+    <div class="cards">
+      <div class="card"><h3><span class="n">1</span>Relaciones y atributos</h3><p>Cada entidad del negocio se representa con una tabla; cada columna tiene un tipo y un dominio; cada fila es una instancia concreta.</p></div>
+      <div class="card"><h3><span class="n">2</span>Claves</h3><p>Una clave primaria identifica cada fila. Las claves foráneas conectan tablas y garantizan que no existan ventas de productos inexistentes.</p></div>
+      <div class="card"><h3><span class="n">3</span>Integridad</h3><p>El motor valida unicidad, obligatoriedad, rangos y relaciones antes de aceptar un cambio. Las reglas no dependen de la pantalla.</p></div>
+      <div class="card"><h3><span class="n">4</span>Normalización</h3><p>Los datos se organizan para evitar duplicidad innecesaria y anomalías de actualización, sin perder el histórico necesario.</p></div>
+      <div class="card"><h3><span class="n">5</span>Transacciones ACID</h3><p>Una venta se confirma completa o no se confirma. Ante una falla, el motor vuelve a un estado consistente.</p></div>
+      <div class="card"><h3><span class="n">6</span>SQL estándar</h3><p>La información se consulta con un lenguaje declarativo, no recorriendo arreglos en JavaScript.</p></div>
+    </div>
+
+    <table class="ficha" style="width:100%;border-collapse:collapse;font-size:12px;border:1px solid var(--line);border-radius:12px;margin:14px 0 20px;overflow:hidden">
+      <tr><td style="width:30%;padding:8px 12px;border-bottom:1px solid var(--line-soft);background:var(--surface-2);color:var(--muted);font-size:10px;letter-spacing:.06em;text-transform:uppercase">Nombre</td><td style="padding:8px 12px;border-bottom:1px solid var(--line-soft)"><code>robleco</code></td></tr>
+      <tr><td style="padding:8px 12px;border-bottom:1px solid var(--line-soft);background:var(--surface-2);color:var(--muted);font-size:10px;letter-spacing:.06em;text-transform:uppercase">Modelo</td><td style="padding:8px 12px;border-bottom:1px solid var(--line-soft)">Relacional, normalizado a 3FN</td></tr>
+      <tr><td style="padding:8px 12px;border-bottom:1px solid var(--line-soft);background:var(--surface-2);color:var(--muted);font-size:10px;letter-spacing:.06em;text-transform:uppercase">Motor</td><td style="padding:8px 12px;border-bottom:1px solid var(--line-soft)">PostgreSQL 16 o superior</td></tr>
+      <tr><td style="padding:8px 12px;border-bottom:1px solid var(--line-soft);background:var(--surface-2);color:var(--muted);font-size:10px;letter-spacing:.06em;text-transform:uppercase">Codificación</td><td style="padding:8px 12px;border-bottom:1px solid var(--line-soft)">UTF-8 · moneda MXN · IVA 16 %</td></tr>
+      <tr><td style="padding:8px 12px;background:var(--surface-2);color:var(--muted);font-size:10px;letter-spacing:.06em;text-transform:uppercase">Propósito</td><td style="padding:8px 12px">Fuente única de verdad para la operación de Roble &amp; Co.</td></tr>
+    </table>
+
+    <h3>Principios de diseño</h3>
+    <ul class="bullets">
+      <li><strong>Una sola fuente de verdad:</strong> el stock, el precio y el saldo se leen de la base de datos, no de copias por dispositivo.</li>
+      <li><strong>Integridad antes que confianza:</strong> toda regla crítica se declara en el motor; la interfaz puede ayudar, pero no es la última defensa.</li>
+      <li><strong>Histórico sin ambigüedad:</strong> el precio y el costo se guardan en el detalle de cada venta o compra como fotografía del momento; así un cambio futuro de precio no altera tickets pasados.</li>
+      <li><strong>Baja lógica cuando corresponda:</strong> productos o usuarios se desactivan con un estado, en lugar de borrarse, para conservar la trazabilidad.</li>
+      <li><strong>Auditoría:</strong> las operaciones sensibles dejan rastro de usuario, fecha y valores anteriores y nuevos.</li>
+    </ul>
+
+    <h3>Entidades principales</h3>
+    <p>El modelo se organiza en cinco grupos. Las tablas de catálogo son estables; las de operación crecen cada día; las de inventario explican cada entrada y salida; las de finanzas controlan pagos y saldos; las de seguridad administran el acceso.</p>
+
+    <div class="table-wrap">
+      <table class="compact">
+        <thead>
+          <tr><th>Grupo</th><th>Tablas</th><th>Función</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Catálogos</strong></td><td><code>categorias</code>, <code>productos</code>, <code>clientes</code>, <code>proveedores</code></td><td>Datos maestros que se capturan una vez y se reutilizan en toda la operación.</td></tr>
+          <tr><td><strong>Operación</strong></td><td><code>ventas</code>, <code>venta_detalle</code>, <code>compras</code>, <code>compra_detalle</code></td><td>Documentos comerciales con su detalle y sus totales.</td></tr>
+          <tr><td><strong>Inventario</strong></td><td><code>movimientos_inventario</code></td><td>Kardex: entradas, salidas y ajustes que explican el stock actual.</td></tr>
+          <tr><td><strong>Finanzas</strong></td><td><code>pagos_venta</code>, <code>pagos_proveedor</code></td><td>Abonos, métodos de pago, saldos y cuentas por pagar.</td></tr>
+          <tr><td><strong>Seguridad</strong></td><td><code>roles</code>, <code>usuarios</code>, <code>auditoria</code>, <code>configuracion</code></td><td>Acceso, permisos, parámetros del negocio y trazabilidad.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <figure class="figure">
+      <svg viewBox="0 0 780 455" role="img" aria-label="Diagrama entidad-relación del modelo propuesto para Roble & Co.">
+  <style>
+    .ent { fill: #fffdfa; stroke: #d9cbb9; stroke-width: 1.1; }
+    .ent-h { fill: #f4e9db; }
+    .et { font-family: "Inter", sans-serif; font-size: 12px; font-weight: 700; fill: #52351f; }
+    .ea { font-family: "Inter", sans-serif; font-size: 9.2px; fill: #857a6d; }
+    .rel { stroke: #b9613c; stroke-width: 1.1; fill: none; opacity: .62; }
+    .lbl { font-family: "Inter", sans-serif; font-size: 9px; font-weight: 600; fill: #a2988a; }
+  </style>
+
+  <!-- Fila 1 -->
+  <rect class="ent" x="8" y="10" width="168" height="64" rx="7"/>
+  <rect class="ent-h" x="8" y="10" width="168" height="24" rx="7"/>
+  <text class="et" x="18" y="27">roles</text>
+  <text class="ea" x="18" y="47">id_rol PK · nombre</text>
+  <text class="ea" x="18" y="60">descripci&#243;n</text>
+
+  <rect class="ent" x="196" y="10" width="168" height="64" rx="7"/>
+  <rect class="ent-h" x="196" y="10" width="168" height="24" rx="7"/>
+  <text class="et" x="206" y="27">usuarios</text>
+  <text class="ea" x="206" y="47">id_usuario PK · nombre</text>
+  <text class="ea" x="206" y="60">id_rol FK · pin_hash</text>
+
+  <rect class="ent" x="392" y="10" width="168" height="64" rx="7"/>
+  <rect class="ent-h" x="392" y="10" width="168" height="24" rx="7"/>
+  <text class="et" x="402" y="27">categorias</text>
+  <text class="ea" x="402" y="47">id_categoria PK · nombre</text>
+  <text class="ea" x="402" y="60">descripci&#243;n</text>
+
+  <rect class="ent" x="588" y="10" width="168" height="64" rx="7"/>
+  <rect class="ent-h" x="588" y="10" width="168" height="24" rx="7"/>
+  <text class="et" x="598" y="27">proveedores</text>
+  <text class="ea" x="598" y="47">id_proveedor PK · nombre</text>
+  <text class="ea" x="598" y="60">contacto · cr&#233;dito</text>
+
+  <!-- Fila 2 -->
+  <rect class="ent" x="8" y="132" width="168" height="64" rx="7"/>
+  <rect class="ent-h" x="8" y="132" width="168" height="24" rx="7"/>
+  <text class="et" x="18" y="149">clientes</text>
+  <text class="ea" x="18" y="169">id_cliente PK · nombre</text>
+  <text class="ea" x="18" y="182">tel&#233;fono · correo</text>
+
+  <rect class="ent" x="196" y="132" width="168" height="64" rx="7"/>
+  <rect class="ent-h" x="196" y="132" width="168" height="24" rx="7"/>
+  <text class="et" x="206" y="149">ventas</text>
+  <text class="ea" x="206" y="169">id_venta PK · folio · fecha</text>
+  <text class="ea" x="206" y="182">cliente FK · usuario FK</text>
+
+  <rect class="ent" x="392" y="132" width="168" height="64" rx="7"/>
+  <rect class="ent-h" x="392" y="132" width="168" height="24" rx="7"/>
+  <text class="et" x="402" y="149">productos</text>
+  <text class="ea" x="402" y="169">id_producto PK · sku</text>
+  <text class="ea" x="402" y="182">categor&#237;a FK · precio · stock</text>
+
+  <rect class="ent" x="588" y="132" width="168" height="64" rx="7"/>
+  <rect class="ent-h" x="588" y="132" width="168" height="24" rx="7"/>
+  <text class="et" x="598" y="149">compras</text>
+  <text class="ea" x="598" y="169">id_compra PK · folio · fecha</text>
+  <text class="ea" x="598" y="182">proveedor FK · total</text>
+
+  <!-- Fila 3 -->
+  <rect class="ent" x="8" y="254" width="168" height="64" rx="7"/>
+  <rect class="ent-h" x="8" y="254" width="168" height="24" rx="7"/>
+  <text class="et" x="18" y="271">pagos_venta</text>
+  <text class="ea" x="18" y="291">id_pago_venta PK · fecha</text>
+  <text class="ea" x="18" y="304">venta FK · monto</text>
+
+  <rect class="ent" x="196" y="254" width="168" height="64" rx="7"/>
+  <rect class="ent-h" x="196" y="254" width="168" height="24" rx="7"/>
+  <text class="et" x="206" y="271">venta_detalle</text>
+  <text class="ea" x="206" y="291">id_detalle PK · cantidad</text>
+  <text class="ea" x="206" y="304">venta FK · producto FK</text>
+
+  <rect class="ent" x="392" y="254" width="168" height="64" rx="7"/>
+  <rect class="ent-h" x="392" y="254" width="168" height="24" rx="7"/>
+  <text class="et" x="402" y="271">movimientos_inventario</text>
+  <text class="ea" x="402" y="291">id_movimiento PK · tipo</text>
+  <text class="ea" x="402" y="304">producto FK · cantidad</text>
+
+  <rect class="ent" x="588" y="254" width="168" height="64" rx="7"/>
+  <rect class="ent-h" x="588" y="254" width="168" height="24" rx="7"/>
+  <text class="et" x="598" y="271">compra_detalle</text>
+  <text class="ea" x="598" y="291">id_detalle_compra PK</text>
+  <text class="ea" x="598" y="304">compra FK · producto FK</text>
+
+  <!-- Fila 4 -->
+  <rect class="ent" x="588" y="376" width="168" height="64" rx="7"/>
+  <rect class="ent-h" x="588" y="376" width="168" height="24" rx="7"/>
+  <text class="et" x="598" y="393">pagos_proveedor</text>
+  <text class="ea" x="598" y="413">id_pago_prov PK · fecha</text>
+  <text class="ea" x="598" y="426">compra FK · monto</text>
+
+  <!-- Relaciones -->
+  <line class="rel" x1="176" y1="42" x2="196" y2="42"/>
+  <line class="rel" x1="280" y1="74" x2="280" y2="132"/>
+  <line class="rel" x1="476" y1="74" x2="476" y2="132"/>
+  <line class="rel" x1="672" y1="74" x2="672" y2="132"/>
+  <line class="rel" x1="176" y1="164" x2="196" y2="164"/>
+  <line class="rel" x1="280" y1="196" x2="280" y2="254"/>
+  <line class="rel" x1="196" y1="180" x2="186" y2="180"/>
+  <line class="rel" x1="186" y1="180" x2="186" y2="286"/>
+  <line class="rel" x1="186" y1="286" x2="176" y2="286"/>
+  <line class="rel" x1="392" y1="180" x2="380" y2="180"/>
+  <line class="rel" x1="380" y1="180" x2="380" y2="286"/>
+  <line class="rel" x1="380" y1="286" x2="364" y2="286"/>
+  <line class="rel" x1="476" y1="196" x2="476" y2="254"/>
+  <line class="rel" x1="588" y1="286" x2="576" y2="286"/>
+  <line class="rel" x1="576" y1="286" x2="576" y2="180"/>
+  <line class="rel" x1="576" y1="180" x2="560" y2="180"/>
+  <line class="rel" x1="672" y1="196" x2="672" y2="254"/>
+  <line class="rel" x1="756" y1="180" x2="766" y2="180"/>
+  <line class="rel" x1="766" y1="180" x2="766" y2="408"/>
+  <line class="rel" x1="766" y1="408" x2="756" y2="408"/>
+
+  <!-- Cardinalidades -->
+  <text class="lbl" x="177" y="36">1:N</text>
+  <text class="lbl" x="284" y="108">1:N</text>
+  <text class="lbl" x="480" y="108">1:N</text>
+  <text class="lbl" x="676" y="108">1:N</text>
+  <text class="lbl" x="177" y="158">1:N</text>
+  <text class="lbl" x="284" y="232">1:N</text>
+  <text class="lbl" x="190" y="242">1:N</text>
+  <text class="lbl" x="354" y="242">N:1</text>
+  <text class="lbl" x="480" y="232">1:N</text>
+  <text class="lbl" x="676" y="232">1:N</text>
+  <text class="lbl" x="580" y="232">N:1</text>
+  <text class="lbl" x="760" y="310">1:N</text>
+</svg>
+      <figcaption><b>Figura 1.</b> Diagrama entidad-relación simplificado. Cada producto pertenece a una categoría y se relaciona con muchas líneas de venta, compra y movimientos. Una venta tiene muchos detalles y muchos pagos; una compra, muchos detalles y muchos abonos. Las tablas <code>auditoria</code> y <code>configuracion</code> se omiten del diagrama para no saturarlo.</figcaption>
+    </figure>
+
+    <h3>Normalización y redundancia controlada</h3>
+    <p>La propuesta cumple las tres primeras formas normales. En la <strong>primera (1FN)</strong>, cada celda contiene un valor atómico: por eso los productos de una venta no van dentro de un campo <code>items</code>, sino en la tabla <code>venta_detalle</code>. En la <strong>segunda (2FN)</strong>, cada atributo depende de la clave completa de su tabla. En la <strong>tercera (3FN)</strong>, no hay dependencias transitivas: la categoría y el proveedor se referencian por clave, no se repiten en cada producto.</p>
+    <p>Hay una redundancia que sí es deliberada: <code>venta_detalle.precio_unitario</code> repite el precio del producto. No es un error de diseño; es la fotografía histórica del precio cobrado. Si mañana sube el precio, el ticket anterior debe seguir mostrando lo que realmente se pagó. La diferencia entre redundancia controlada y redundancia problemática es que la primera tiene una razón documentada y no se usa como fuente del dato maestro.</p>
+
+    <div class="callout info">
+      <span class="bar"></span>
+      <div><b>Ejemplo concreto</b>En el JSON actual, una venta guarda los productos dentro de <code>items</code> y el nombre del producto se repite en cada operación. En el modelo propuesto, <code>venta_detalle</code> guarda <code>id_producto</code>, <code>cantidad</code>, <code>precio_unitario</code> e <code>importe</code>; el nombre y la categoría viven una sola vez en <code>productos</code>. La venta conserva su histórico y el catálogo deja de duplicarse.</div>
+    </div>
+  </section>
+  <!-- ============ 04 · DOMINIOS ============ -->
+  <section class="section" id="dominios">
+    <div class="eyebrow">04 · Semántica del dato</div>
+    <h2><span class="h-num">04</span>Dominios de datos</h2>
+    <p class="lead">Un dominio es el <strong>conjunto de valores válidos que puede tomar un atributo</strong>. Sirve para que el motor rechace datos imposibles antes de que lleguen a una tabla. En esta propuesta se usarán dominios reutilizables para montos, cantidades, SKU, correos, roles, estados y métodos de pago.</p>
+
+    <div class="callout info">
+      <span class="bar"></span>
+      <div><b>No confundir dos significados</b>En Internet, «dominio» es un nombre como <code>robleco.mx</code> dentro del DNS. En bases de datos, un dominio es otra cosa: una definición de valores permitidos para una columna. Este informe usa el segundo significado, salvo cuando se habla expresamente de un dominio web.</div>
+    </div>
+
+    <h3>Qué es exactamente</h3>
+    <p>Formalmente, un dominio <em>D</em> es un conjunto de valores atómicos. Por ejemplo, el dominio de las cantidades puede definirse como los enteros mayores que cero; el de los montos, como los números decimales no negativos con dos cifras. El tipo de dato aporta la representación (entero, texto, fecha); el dominio aporta la <strong>regla semántica</strong> y un nombre reutilizable.</p>
+    <p>En PostgreSQL, un dominio se crea con <code>CREATE DOMAIN</code> y puede incluir una restricción <code>CHECK</code>, un valor por omisión y un texto de ayuda. Después se usa como si fuera un tipo más: <code>precio monto_mxn</code>, <code>sku sku_producto</code>, <code>estado estado_venta</code>.</p>
+
+    <h3>Para qué sirve</h3>
+    <div class="cards three">
+      <div class="card"><h3>Validar una vez</h3><p>La regla se declara en el esquema y se aplica en todas las columnas que usan el dominio, sin repetir código en cada pantalla.</p></div>
+      <div class="card"><h3>Mantener coherencia</h3><p>Dos tablas no pueden aceptar formatos distintos para el mismo concepto, como un SKU con guion y otro sin él.</p></div>
+      <div class="card"><h3>Documentar el negocio</h3><p>El nombre del dominio explica qué significa el dato y qué se considera válido para Roble &amp; Co.</p></div>
+      <div class="card"><h3>Prevenir errores</h3><p>Un monto negativo, un porcentaje mayor a 100 o un rol inventado se rechazan en el origen.</p></div>
+      <div class="card"><h3>Facilitar el cambio</h3><p>Si el formato de teléfono cambia, se modifica el dominio y no diez columnas dispersas.</p></div>
+      <div class="card"><h3>Reforzar la seguridad</h3><p>Un dato que no cumple el dominio no entra a la base, aunque la API tenga un error de validación.</p></div>
+    </div>
+
+    <h3>Dominios que se usarán</h3>
+    <div class="table-wrap">
+      <table class="compact">
+        <thead>
+          <tr><th>Dominio</th><th>Tipo base</th><th>Regla</th><th>Se aplica en</th><th>Ejemplo</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>monto_mxn</code></td><td><code>numeric(12,2)</code></td><td>Mayor o igual a cero; dos decimales.</td><td>Precios, costos, totales, pagos y saldos.</td><td><code>17900.00</code></td></tr>
+          <tr><td><code>cantidad_positiva</code></td><td><code>integer</code></td><td>Mayor que cero.</td><td>Detalle de venta, detalle de compra y movimientos.</td><td><code>3</code></td></tr>
+          <tr><td><code>porcentaje</code></td><td><code>numeric(5,2)</code></td><td>Entre 0 y 100.</td><td>Descuentos, IVA y margen.</td><td><code>16.00</code></td></tr>
+          <tr><td><code>sku_producto</code></td><td><code>varchar(12)</code></td><td>Tres letras, guion y tres dígitos: <code>^[A-Z]{3}-[0-9]{3}$</code>.</td><td><code>productos.sku</code></td><td><code>SOF-101</code></td></tr>
+          <tr><td><code>correo_valido</code></td><td><code>varchar(120)</code></td><td>Formato básico de correo, sin espacios.</td><td>Clientes, proveedores y usuarios.</td><td><code>ventas@robleco.mx</code></td></tr>
+          <tr><td><code>telefono_mx</code></td><td><code>varchar(18)</code></td><td>Dígitos, espacios, guiones y paréntesis; longitud 10 a 15.</td><td>Clientes y proveedores.</td><td><code>81 1234 5678</code></td></tr>
+          <tr><td><code>rol_sistema</code></td><td><code>varchar(10)</code></td><td>Uno de: <code>admin</code>, <code>ventas</code>, <code>almacen</code>, <code>gerente</code>.</td><td><code>roles.nombre</code> y validaciones de acceso.</td><td><code>almacen</code></td></tr>
+          <tr><td><code>estado_venta</code></td><td><code>varchar(10)</code></td><td>Uno de: <code>pagada</code>, <code>pendiente</code>, <code>cancelada</code>.</td><td><code>ventas.estado</code></td><td><code>pagada</code></td></tr>
+          <tr><td><code>metodo_pago</code></td><td><code>varchar(14)</code></td><td>Uno de: <code>efectivo</code>, <code>tarjeta</code>, <code>transferencia</code>, <code>credito</code>.</td><td>Pagos de venta y de proveedor.</td><td><code>transferencia</code></td></tr>
+          <tr><td><code>tipo_movimiento</code></td><td><code>varchar(8)</code></td><td>Uno de: <code>entrada</code>, <code>salida</code>, <code>ajuste</code>.</td><td><code>movimientos_inventario.tipo</code></td><td><code>salida</code></td></tr>
+          <tr><td><code>folio_documento</code></td><td><code>varchar(20)</code></td><td>Prefijo <code>VTA</code> o <code>CMP</code>, año y consecutivo de cinco dígitos.</td><td>Ventas y compras.</td><td><code>VTA-2026-00066</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-note">Los dominios se combinan con tipos nativos para fechas (<code>timestamptz</code>), identificadores (<code>bigint</code> o <code>uuid</code>) y textos libres (<code>text</code>). No se crea un dominio para todo: solo para los conceptos que se repiten y tienen una regla clara.</p>
+
+    <div class="code-label">Definición en PostgreSQL</div>
+    <pre><span class="c">-- Dominios reutilizables del esquema robleco</span>
+<span class="k">CREATE DOMAIN</span> monto_mxn <span class="k">AS</span> numeric(12,2)
+  <span class="k">CHECK</span> (VALUE &gt;= 0);
+
+<span class="k">CREATE DOMAIN</span> cantidad_positiva <span class="k">AS</span> integer
+  <span class="k">CHECK</span> (VALUE &gt; 0);
+
+<span class="k">CREATE DOMAIN</span> porcentaje <span class="k">AS</span> numeric(5,2)
+  <span class="k">CHECK</span> (VALUE &gt;= 0 <span class="k">AND</span> VALUE &lt;= 100);
+
+<span class="k">CREATE DOMAIN</span> sku_producto <span class="k">AS</span> varchar(12)
+  <span class="k">CHECK</span> (VALUE ~ <span class="s">'^[A-Z]{3}-[0-9]{3}$'</span>);
+
+<span class="k">CREATE DOMAIN</span> correo_valido <span class="k">AS</span> varchar(120)
+  <span class="k">CHECK</span> (VALUE ~ <span class="s">'^[^@\s]+@[^@\s]+\.[a-zA-Z]{2,}$'</span>);
+
+<span class="k">CREATE DOMAIN</span> estado_venta <span class="k">AS</span> varchar(10)
+  <span class="k">CHECK</span> (VALUE <span class="k">IN</span> (<span class="s">'pagada'</span>, <span class="s">'pendiente'</span>, <span class="s">'cancelada'</span>));</pre>
+
+    <h3>Dominio, tipo y restricción: no son lo mismo</h3>
+    <div class="table-wrap">
+      <table class="compact">
+        <thead><tr><th>Concepto</th><th>Qué define</th><th>Ejemplo</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Tipo de dato</strong></td><td>Cómo se almacena y qué operaciones admite.</td><td><code>numeric(12,2)</code>, <code>integer</code>, <code>date</code>.</td></tr>
+          <tr><td><strong>Dominio</strong></td><td>Un subconjunto nombrado de valores válidos, reutilizable.</td><td><code>monto_mxn</code> = decimal no negativo.</td></tr>
+          <tr><td><strong>Restricción</strong></td><td>Una regla aplicada a una columna o tabla concreta.</td><td><code>CHECK (stock &gt;= 0)</code>, <code>UNIQUE (folio)</code>, <code>FOREIGN KEY</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Qué ocurre hoy en Roble &amp; Co.</h3>
+    <p>La implementación actual no declara dominios. Usa números y cadenas de JavaScript, y valida algunas cosas en el momento de capturar: por ejemplo, que la cantidad sea mayor que cero o que el PIN tenga cuatro dígitos. Esas validaciones son útiles, pero viven en el cliente, no en un esquema, y no protegen la información si alguien importa un respaldo alterado o modifica el almacenamiento desde las herramientas del navegador. En la tabla de diagnóstico, este punto se marca como <span class="st no">No cumple</span>: hay validaciones informales, no dominios de base de datos.</p>
+  </section>
+  <!-- ============ 05 · SGBD ============ -->
+  <section class="section" id="sgbd">
+    <div class="eyebrow">05 · Motor de la base de datos</div>
+    <h2><span class="h-num">05</span>SGBD: qué es y cuál se usará</h2>
+    <p class="lead">El SGBD es el software que administra la base de datos: crea las tablas, valida las reglas, atiende las consultas, controla el acceso, evita conflictos entre usuarios y recupera la información si el servidor falla. Para Roble &amp; Co. se usará <strong>PostgreSQL 16 o superior</strong>.</p>
+
+    <h3>Qué es un SGBD</h3>
+    <p>Un Sistema Gestor de Bases de Datos (SGBD) es un conjunto de programas que actúa como intermediario entre los usuarios y los datos almacenados. La base de datos es el contenido organizado; el SGBD es el motor que lo hace utilizable, seguro y confiable. SQL es el lenguaje con el que se le habla.</p>
+    <p>Sin SGBD, una aplicación tendría que abrir archivos, buscar registros, bloquear escrituras, validar reglas y recuperarse de fallas por su cuenta. Eso es precisamente lo que hoy hace la WebApp de forma limitada con un JSON: no hay motor que la proteja.</p>
+
+    <div class="cards">
+      <div class="card"><h3>Catálogo y metadatos</h3><p>Registra tablas, columnas, tipos, índices, permisos y restricciones. El esquema es consultable y versionable.</p></div>
+      <div class="card"><h3>Procesador de consultas</h3><p>Interpreta SQL, optimiza el plan de ejecución y usa índices para responder sin recorrer todo.</p></div>
+      <div class="card"><h3>Gestor de transacciones</h3><p>Agrupa operaciones y garantiza atomicidad, consistencia, aislamiento y durabilidad (ACID).</p></div>
+      <div class="card"><h3>Gestor de almacenamiento</h3><p>Organiza páginas, archivos, memoria caché y espacio en disco; controla el crecimiento.</p></div>
+      <div class="card"><h3>Control de acceso</h3><p>Autentica usuarios y decide qué tablas, columnas y operaciones puede usar cada rol.</p></div>
+      <div class="card"><h3>Recuperación</h3><p>Mantiene un registro de cambios (WAL) y permite restaurar la base a un punto en el tiempo.</p></div>
+    </div>
+
+    <h3>Cuál se usará</h3>
+    <p>Se usará <strong>PostgreSQL</strong>, en su versión 16 como referencia estable, con posibilidad de desplegar una versión superior de la misma rama. Es un SGBD objeto-relacional, gratuito y de código abierto, con más de tres décadas de desarrollo. Su licencia permite usar, modificar y distribuir sin costo, algo relevante para un proyecto académico y para una mueblería que no debería pagar licencias por usuario.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Característica</th><th>Cómo la aporta PostgreSQL</th><th>Beneficio para Roble &amp; Co.</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>ACID</strong></td><td>Transacciones completas con confirmación o reversión.</td><td>Una venta no queda a medias ni descuadra el inventario.</td></tr>
+          <tr><td><strong>MVCC</strong></td><td>Control de concurrencia multiversión: los lectores no bloquean a los escritores.</td><td>Se puede consultar el reporte del día mientras otra caja vende.</td></tr>
+          <tr><td><strong>Integridad</strong></td><td><code>NOT NULL</code>, <code>UNIQUE</code>, <code>CHECK</code>, <code>FOREIGN KEY</code>, dominios y disparadores.</td><td>Las reglas del negocio se cumplen aunque la interfaz falle.</td></tr>
+          <tr><td><strong>SQL estándar</strong></td><td><code>SELECT</code>, <code>JOIN</code>, funciones de ventana, CTE, vistas y agregados.</td><td>Reportes de ventas, kardex y saldos con consultas claras.</td></tr>
+          <tr><td><strong>Seguridad</strong></td><td>Roles, <code>GRANT</code>/<code>REVOKE</code>, contraseñas cifradas, SSL/TLS, auditoría.</td><td>Permisos por puesto y acceso remoto protegido.</td></tr>
+          <tr><td><strong>Recuperación</strong></td><td>WAL, respaldos base, archivo de registros y recuperación a un punto en el tiempo (PITR).</td><td>Se puede volver al estado anterior a un error o una falla.</td></tr>
+          <tr><td><strong>Extensiones</strong></td><td><code>pgcrypto</code>, <code>citext</code>, <code>pg_stat_statements</code>, PostGIS si algún día se necesita.</td><td>Hash de credenciales, texto sin distinción de mayúsculas, monitoreo.</td></tr>
+          <tr><td><strong>Replicación</strong></td><td>Réplica física o lógica y respaldos en caliente.</td><td>Continuidad si el servidor principal se cae.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Por qué no otra opción</h3>
+    <div class="table-wrap">
+      <table class="compact">
+        <thead>
+          <tr><th>Opción</th><th>Tipo</th><th>Fortaleza</th><th>Limitación para este caso</th><th>Veredicto</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>PostgreSQL 16+</strong></td><td>SGBD objeto-relacional</td><td>ACID, integridad fuerte, SQL completo, roles, WAL/PITR, gratuito.</td><td>Requiere administrar un servidor y respaldos; es la opción asumida.</td><td><span class="st yes">Elegido</span></td></tr>
+          <tr><td><strong>MySQL 8</strong></td><td>SGBD relacional</td><td>Muy popular, buen rendimiento y herramientas.</td><td>Menos funciones avanzadas de integridad y extensibilidad que PostgreSQL; también sería válido.</td><td><span class="tag">Alternativa</span></td></tr>
+          <tr><td><strong>MariaDB 11</strong></td><td>SGBD relacional</td><td>Compatible con MySQL, código abierto.</td><td>Mismas consideraciones que MySQL; no aporta ventaja decisiva aquí.</td><td><span class="tag">Alternativa</span></td></tr>
+          <tr><td><strong>SQLite</strong></td><td>Motor embebido</td><td>Sin servidor, ideal para una sola aplicación o un dispositivo.</td><td>No está pensado para varios usuarios concurrentes en red ni para administración central.</td><td><span class="tag">No apto</span></td></tr>
+          <tr><td><strong>localStorage</strong></td><td>Almacenamiento del navegador</td><td>Simple, sin instalación, suficiente para una demo.</td><td>No es un SGBD: sin transacciones, sin concurrencia, sin respaldo automático, con cuota limitada.</td><td><span class="st no">Descartado</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Arquitectura de despliegue</h3>
+    <p>La base de datos no se expone directamente a Internet. La WebApp y la APK hablan con una API; la API valida la sesión y ejecuta consultas parametrizadas contra PostgreSQL. El servidor de base de datos queda en una red privada, con un usuario de aplicación de privilegios mínimos y un usuario administrador separado.</p>
+
+    <div class="arch">
+      <div class="arch-box"><b>WebApp / APK</b><span>Interfaz<br>HTTPS</span></div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-box"><b>API REST</b><span>Sesiones, permisos<br>validación</span></div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-box"><b>PostgreSQL 16+</b><span>Base <code>robleco</code><br>tablas y reglas</span></div>
+      <div class="arch-arrow">→</div>
+      <div class="arch-box"><b>Respaldo</b><span>WAL + pg_dump<br>almacenamiento externo</span></div>
+    </div>
+    <div class="arch-support">
+      <span>Autenticación con hash</span>
+      <span>Roles y privilegios</span>
+      <span>Auditoría</span>
+      <span>Monitoreo</span>
+      <span>PITR</span>
+    </div>
+
+    <div class="callout warn">
+      <span class="bar"></span>
+      <div><b>Lo que hay hoy</b>La versión actual no utiliza ningún SGBD. No hay un proceso servidor escuchando conexiones, no hay catálogo de tablas, no hay usuarios de base de datos y no hay transacciones. La APK tampoco incorpora SQLite: usa el mismo <code>localStorage</code> del WebView. Por eso este requisito se marca como <span class="st no">No cumple</span> en la sección 09.</div>
+    </div>
+  </section>
+  <!-- ============ 06 · INDEPENDENCIA ============ -->
+  <section class="section" id="independencia">
+    <div class="eyebrow">06 · Desacoplamiento</div>
+    <h2><span class="h-num">06</span>Independencia de datos</h2>
+    <p class="lead">La independencia de datos es la capacidad de cambiar la estructura o el almacenamiento de la base sin tener que reescribir las aplicaciones que la usan. Se distingue entre independencia <strong>lógica</strong> (el esquema conceptual frente a las vistas y programas) e independencia <strong>física</strong> (la forma de guardar los archivos frente al esquema conceptual).</p>
+
+    <h3>Los tres niveles clásicos</h3>
+    <div class="cards three">
+      <div class="card"><h3>Nivel externo</h3><p>Lo que ve cada usuario o aplicación: vistas, reportes, API pública. Puede cambiar sin alterar las tablas base.</p></div>
+      <div class="card"><h3>Nivel conceptual</h3><p>El esquema lógico: entidades, atributos, relaciones, dominios y reglas. Es la definición acordada del negocio.</p></div>
+      <div class="card"><h3>Nivel interno</h3><p>Cómo se almacena físicamente: archivos, páginas, índices, particiones y discos. Es transparente para la aplicación.</p></div>
+    </div>
+
+    <h3>Qué se gana con ella</h3>
+    <ul class="bullets">
+      <li><strong>Menos costo de cambio:</strong> agregar una columna, un índice o una vista no obliga a recompilar ni a redeployar toda la interfaz.</li>
+      <li><strong>Reportes estables:</strong> una vista puede mantener el mismo nombre y formato aunque las tablas internas se reorganicen.</li>
+      <li><strong>Migraciones seguras:</strong> los cambios de esquema se versionan y se aplican en orden, con posibilidad de revertir.</li>
+      <li><strong>Escalabilidad:</strong> se puede mover la base a un servidor más potente, cambiar índices o añadir réplicas sin tocar la lógica de ventas.</li>
+      <li><strong>Varias aplicaciones:</strong> la WebApp, la APK y un tablero de dirección consumen la misma API sin conocer los detalles de almacenamiento.</li>
+    </ul>
+
+    <h3>Cómo se logra en la propuesta</h3>
+    <div class="table-wrap">
+      <table class="compact">
+        <thead><tr><th>Mecanismo</th><th>Qué desacopla</th><th>Ejemplo en Roble &amp; Co.</th></tr></thead>
+        <tbody>
+          <tr><td><strong>API REST</strong></td><td>La interfaz del esquema de tablas.</td><td>La WebApp pide <code>GET /api/ventas?fecha=...</code>; no sabe si los datos están en una tabla, una vista o una partición.</td></tr>
+          <tr><td><strong>Vistas</strong></td><td>Los reportes de los cambios internos.</td><td><code>vista_stock_bajo</code> y <code>vista_ventas_dia</code> conservan su forma aunque cambie el cálculo.</td></tr>
+          <tr><td><strong>Claves sustitutas</strong></td><td>La identidad de los datos de los valores del negocio.</td><td>Un producto tiene <code>id_producto</code>; el SKU puede corregirse sin romper ventas históricas.</td></tr>
+          <tr><td><strong>Dominios</strong></td><td>La validación de los detalles de tipo.</td><td>Cambiar la regla de <code>telefono_mx</code> actualiza todas las columnas que la usan.</td></tr>
+          <tr><td><strong>Migraciones versionadas</strong></td><td>La evolución del esquema del código de la aplicación.</td><td><code>001_crear_tablas.sql</code>, <code>002_reglas_inventario.sql</code>, aplicadas con un herramienta de migración.</td></tr>
+          <tr><td><strong>Índices y tablespaces</strong></td><td>El rendimiento y la ubicación física.</td><td>Se agrega un índice a <code>ventas(fecha)</code> o se mueve el histórico a otro disco sin cambiar las consultas.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="split">
+      <div>
+        <h4>Independencia lógica</h4>
+        <p>Permite cambiar el esquema conceptual sin romper lo que consume la aplicación. Se consigue con vistas, una API con contrato estable y migraciones que preservan los nombres públicos. Por ejemplo, si <code>clientes</code> se divide en <code>clientes</code> y <code>direcciones</code>, la vista <code>vista_clientes</code> puede seguir entregando el mismo resultado a la WebApp.</p>
+      </div>
+      <div>
+        <h4>Independencia física</h4>
+        <p>Permite cambiar dónde y cómo se guardan los datos sin alterar las consultas. Se consigue con el motor: índices, particiones, tablespaces, compresión, réplicas o cambio de servidor. La aplicación sigue escribiendo <code>SELECT ... FROM ventas</code> y PostgreSQL decide cómo resolverlo.</p>
+      </div>
+    </div>
+
+    <h3>El caso actual: dependencia total</h3>
+    <p>En la implementación actual no existe independencia lógica ni física. El «esquema» está implícito en los objetos de JavaScript: si se agrega un campo a un cliente, hay que modificar <code>db.js</code>, la semilla, el formulario, la validación, el respaldo y probablemente la versión de la semilla. Si cambia la forma de guardar, se rompe la compatibilidad con los JSON anteriores.</p>
+    <p>La clave <code>robleco_erp_v1</code> y el número <code>SEED_VERSION = 7</code> permiten detectar versiones, pero <strong>no son un mecanismo de migración</strong>: no describen transformaciones reversibles ni garantizan que un respaldo viejo siga siendo válido. Tampoco hay vistas, catálogo ni separación entre lo que la pantalla necesita y lo que la base guarda. Todo está acoplado al mismo archivo y al mismo dispositivo.</p>
+
+    <div class="callout danger">
+      <span class="bar"></span>
+      <div><b>Consecuencia práctica</b>Hoy, cambiar el formato de un folio, agregar el correo de un cliente o modificar la regla de un descuento obliga a tocar la aplicación y a convivir con datos viejos sin un plan formal. Con PostgreSQL, el cambio se hace con <code>ALTER TABLE</code> y una migración; la API puede mantener el contrato mientras la interfaz se actualiza. Esa es la diferencia entre parchar un archivo y evolucionar un sistema.</div>
+    </div>
+
+    <p>En la tabla de diagnóstico, la independencia lógica y la física se marcan como <span class="st no">No cumple</span>. No porque el código sea desordenado, sino porque no existe una capa de base de datos que permita cambiar el esquema o el almacenamiento de forma independiente.</p>
+  </section>
+  <!-- ============ 07 · PROPIEDADES ============ -->
+  <section class="section" id="propiedades">
+    <div class="eyebrow">07 · Requisitos técnicos</div>
+    <h2><span class="h-num">07</span>Siete propiedades que debe cumplir el sistema</h2>
+    <p class="lead">Una base de datos útil para Roble &amp; Co. no basta con «guardar datos». Debe permitir actualizar sin perder información, controlar fallos, almacenar con orden, consultar con rapidez, aplicar reglas, restringir el acceso y recuperarse después de una falla. Estas son las siete propiedades y su estado en la propuesta.</p>
+
+    <h3>7.1 Actualización</h3>
+    <p>Actualizar significa modificar datos existentes sin reescribir todo el conjunto y sin que dos operaciones se pisen. En PostgreSQL, un <code>UPDATE</code> afecta solo las filas necesarias, dentro de una transacción. El motor usa MVCC para que una consulta vea una versión consistente mientras otra transacción escribe, y bloqueos de fila cuando dos cajas intentan vender el mismo producto.</p>
+    <p>Para el inventario se usa una actualización condicional y un bloqueo explícito: si quedan dos piezas y dos cajas venden una, la primera descuenta y la segunda espera; si ya no hay stock, la condición <code>stock &gt;= cantidad</code> falla y la venta se rechaza. Nunca se sobrescribe el archivo completo.</p>
+    <pre><span class="c">-- Venta atómica: bloquear, validar y descontar</span>
+<span class="k">BEGIN</span>;
+<span class="k">SELECT</span> stock <span class="k">FROM</span> productos
+ <span class="k">WHERE</span> id_producto = 42 <span class="k">FOR UPDATE</span>;
+
+<span class="k">UPDATE</span> productos
+   <span class="k">SET</span> stock = stock - 2
+ <span class="k">WHERE</span> id_producto = 42 <span class="k">AND</span> stock &gt;= 2;
+
+<span class="c">-- Si el UPDATE afecta 0 filas, la API revierte y avisa «sin stock».</span>
+<span class="k">COMMIT</span>;</pre>
+    <p><span class="st no">Hoy: no cumple</span> La WebApp reescribe el JSON completo en cada cambio (<code>JSON.stringify(M.db)</code>). No hay actualización parcial, ni bloqueo, ni control de versión. Dos pestañas pueden sobrescribirse: la última en guardar gana y la otra pierde sus cambios sin aviso.</p>
+
+    <h3>7.2 Control de fallos</h3>
+    <p>Controlar fallos es impedir que un error de captura, una interrupción o un dato inválido dejen la información incoherente. La propuesta combina restricciones declarativas, transacciones y validaciones de aplicación. Si una operación falla a la mitad, PostgreSQL revierte todo lo que estaba dentro de la transacción; la base queda como antes.</p>
+    <ul class="bullets">
+      <li><code>NOT NULL</code> para campos obligatorios como folio, fecha y total.</li>
+      <li><code>UNIQUE</code> para folios, SKU y correos cuando corresponda.</li>
+      <li><code>CHECK</code> para montos no negativos, cantidades positivas y estados válidos.</li>
+      <li><code>FOREIGN KEY</code> para que no existan ventas de productos borrados ni pagos de compras inexistentes.</li>
+      <li>Disparadores para reglas que cruzan tablas: no pagar más que el saldo, no cancelar dos veces, registrar auditoría.</li>
+      <li>Manejo de errores en la API con códigos claros, sin exponer detalles internos al usuario.</li>
+    </ul>
+    <p><span class="st part">Hoy: parcial</span> Hay validaciones en JavaScript y bloques <code>try/catch</code>, pero no hay transacciones ni restricciones de esquema. Un respaldo editado a mano o una importación mal formada puede dejar ventas sin cliente, stock negativo o totales que no cuadran.</p>
+
+    <h3>7.3 Almacenamiento</h3>
+    <p>Almacenar bien implica elegir tipos adecuados, separar datos maestros de operaciones, indexar lo que se consulta y planear el crecimiento. PostgreSQL guarda cada tabla en páginas, comprime valores grandes con TOAST y permite mover tablas o índices a otros discos con tablespaces. Los montos se guardan como <code>numeric</code>, no como punto flotante, para evitar errores de centavos.</p>
+    <div class="table-wrap">
+      <table class="compact">
+        <thead><tr><th>Dato</th><th>Tipo propuesto</th><th>Razón</th></tr></thead>
+        <tbody>
+          <tr><td>Identificadores</td><td><code>bigint</code> generado o <code>uuid</code></td><td>Estables, únicos y seguros para referencias.</td></tr>
+          <tr><td>Dinero</td><td><code>numeric(12,2)</code></td><td>Precisión exacta en pesos y centavos.</td></tr>
+          <tr><td>Fechas</td><td><code>timestamptz</code></td><td>Guardan zona horaria y permiten comparar entre dispositivos.</td></tr>
+          <tr><td>Textos</td><td><code>varchar(n)</code> o <code>text</code></td><td>Limitan lo que debe limitarse y liberan lo que no.</td></tr>
+          <tr><td>Estados</td><td>Dominios o catálogos</td><td>Evitan cadenas libres y errores de escritura.</td></tr>
+          <tr><td>Histórico</td><td>Particiones por año o mes</td><td>Consultas rápidas y mantenimiento más simple.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><span class="st part">Hoy: parcial</span> El almacenamiento existe, pero es un solo documento JSON con cuota de navegador (habitualmente unos 5 a 10 MB), sin tipos, sin índices y sin particiones. Cada guardado reescribe todo; al crecer la operación, el costo aumenta y el riesgo de corrupción también.</p>
+    <h3>7.4 Consulta</h3>
+    <p>Consultar es obtener respuestas sin recorrer manualmente todos los datos. SQL permite filtrar, unir tablas, agrupar, ordenar y calcular totales en el servidor. PostgreSQL decide el plan con el optimizador y usa índices cuando conviene; <code>EXPLAIN</code> permite revisar y mejorar ese plan.</p>
+    <pre><span class="c">-- Ventas del día por categoría, con número de tickets</span>
+<span class="k">SELECT</span> c.nombre <span class="k">AS</span> categoria,
+       <span class="k">COUNT</span>(<span class="k">DISTINCT</span> v.id_venta) <span class="k">AS</span> tickets,
+       <span class="k">SUM</span>(vd.cantidad * vd.precio_unitario) <span class="k">AS</span> importe
+  <span class="k">FROM</span> ventas v
+  <span class="k">JOIN</span> venta_detalle vd <span class="k">ON</span> vd.id_venta = v.id_venta
+  <span class="k">JOIN</span> productos p      <span class="k">ON</span> p.id_producto = vd.id_producto
+  <span class="k">JOIN</span> categorias c     <span class="k">ON</span> c.id_categoria = p.id_categoria
+ <span class="k">WHERE</span> v.fecha &gt;= <span class="k">CURRENT_DATE</span>
+   <span class="k">AND</span> v.estado &lt;&gt; <span class="s">'cancelada'</span>
+ <span class="k">GROUP BY</span> c.nombre
+ <span class="k">ORDER BY</span> importe <span class="k">DESC</span>;</pre>
+    <p><span class="st part">Hoy: parcial</span> Los reportes se calculan en el navegador recorriendo arreglos con <code>filter</code>, <code>map</code> y <code>reduce</code>. Funciona para la demo, pero no permite consultas ad hoc, no usa índices y obliga a cargar todo el estado en memoria. No hay SQL ni un lugar central donde preguntar.</p>
+
+    <h3>7.5 Aplicación de reglas integradas</h3>
+    <p>Una regla integrada es una condición que el motor hace cumplir siempre, sin depender de que la pantalla se acuerde de validarla. Se implementa con restricciones, dominios, disparadores y funciones almacenadas. La ventaja es que cualquier cliente —WebApp, APK, script de migración o persona con <code>psql</code>— queda sujeto a la misma regla.</p>
+    <div class="table-wrap">
+      <table class="compact">
+        <thead><tr><th>Regla de Roble &amp; Co.</th><th>Mecanismo</th><th>Efecto</th></tr></thead>
+        <tbody>
+          <tr><td>El stock no puede ser negativo.</td><td><code>CHECK (stock &gt;= 0)</code> + descuento condicional.</td><td>Rechaza la venta si no alcanza.</td></tr>
+          <tr><td>El detalle debe sumar el subtotal de la venta.</td><td>Disparador de validación al cerrar la venta.</td><td>Detecta totales descuadrados.</td></tr>
+          <tr><td>Un pago no puede exceder el saldo.</td><td>Función + <code>CHECK</code> sobre la suma de pagos.</td><td>Evita abonos de más.</td></tr>
+          <tr><td>El folio es único y consecutivo.</td><td><code>UNIQUE</code> + secuencia + disparador de formato.</td><td>No se repiten tickets.</td></tr>
+          <tr><td>Una venta cancelada no se cancela dos veces.</td><td>Máquina de estados en disparador.</td><td>No se duplica la devolución de stock.</td></tr>
+          <tr><td>Todo cambio sensible queda auditado.</td><td>Disparador de auditoría.</td><td>Se sabe quién, cuándo y qué cambió.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <pre><span class="c">-- Ejemplo: auditar cambios de precio sin depender de la aplicación</span>
+<span class="k">CREATE FUNCTION</span> auditar_precio() <span class="k">RETURNS</span> trigger <span class="k">AS</span> $$
+<span class="k">BEGIN</span>
+  <span class="k">IF</span> NEW.precio &lt;&gt; OLD.precio <span class="k">THEN</span>
+    <span class="k">INSERT INTO</span> auditoria (id_usuario, accion, tabla, registro_id, datos)
+    <span class="k">VALUES</span> (current_setting(<span class="s">'app.usuario_id'</span>)::bigint,
+            <span class="s">'UPDATE'</span>, <span class="s">'productos'</span>, NEW.id_producto,
+            jsonb_build_object(<span class="s">'antes'</span>, OLD.precio, <span class="s">'despues'</span>, NEW.precio));
+  <span class="k">END IF</span>;
+  <span class="k">RETURN</span> NEW;
+<span class="k">END</span>;
+$$ <span class="k">LANGUAGE</span> plpgsql;
+
+<span class="k">CREATE TRIGGER</span> trg_auditar_precio
+<span class="k">AFTER UPDATE ON</span> productos
+<span class="k">FOR EACH ROW EXECUTE FUNCTION</span> auditar_precio();</pre>
+    <p><span class="st no">Hoy: no cumple</span> Existen reglas valiosas en <code>db.js</code> —stock, roles, totales, abonos—, pero se ejecutan en el cliente. Cualquiera puede abrir las herramientas del navegador, cambiar el JSON o importar un respaldo y saltarlas. No están integradas en un motor que las haga cumplir. Si se evalúa solo «hay reglas de negocio», la respuesta sería parcial; si se evalúa «están integradas en la base de datos», la respuesta es no.</p>
+
+    <h3>7.6 Control de acceso</h3>
+    <p>El control de acceso decide quién puede leer y modificar cada dato. La propuesta usa tres capas: autenticación de la API, roles de PostgreSQL con privilegios mínimos y auditoría. La aplicación nunca se conecta como superusuario. Cada rol tiene solo lo que necesita: ventas puede insertar ventas y leer productos; almacén puede modificar inventario y compras; gerencia consulta reportes; administración gestiona usuarios y configuración.</p>
+    <div class="table-wrap">
+      <table class="compact">
+        <thead><tr><th>Rol de BD</th><th>Permisos típicos</th><th>Restricción</th></tr></thead>
+        <tbody>
+          <tr><td><code>robleco_app</code></td><td><code>SELECT</code>, <code>INSERT</code>, <code>UPDATE</code> en tablas operativas.</td><td>Sin <code>DELETE</code>; sin acceso a <code>auditoria</code> salvo escritura del disparador.</td></tr>
+          <tr><td><code>robleco_consulta</code></td><td><code>SELECT</code> en vistas de reportes.</td><td>Solo lectura; sin datos sensibles como <code>pin_hash</code>.</td></tr>
+          <tr><td><code>robleco_admin</code></td><td>Gestión de esquema, respaldos y usuarios.</td><td>Uso administrativo, nunca desde la WebApp.</td></tr>
+          <tr><td><code>robleco_respaldo</code></td><td><code>pg_dump</code> y lectura de WAL.</td><td>Cuenta separada, con credenciales propias.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <pre><span class="c">-- Privilegios mínimos para la API</span>
+<span class="k">GRANT USAGE ON SCHEMA</span> public <span class="k">TO</span> robleco_app;
+<span class="k">GRANT SELECT, INSERT, UPDATE ON</span> ventas, venta_detalle, pagos_venta <span class="k">TO</span> robleco_app;
+<span class="k">GRANT SELECT ON</span> productos, categorias, clientes <span class="k">TO</span> robleco_app;
+<span class="k">REVOKE DELETE ON</span> ventas <span class="k">FROM</span> robleco_app;
+
+<span class="c">-- La contraseña se guarda con hash, nunca en texto plano</span>
+<span class="c">-- argon2id o bcrypt desde la API; pgcrypto como apoyo</span></pre>
+    <p><span class="st part">Hoy: parcial</span> Hay roles y una separación lógica de permisos, lo cual es un avance. Pero los PIN están en texto plano, la comprobación ocurre en el navegador y cualquiera con acceso al dispositivo puede leer todo el JSON. No hay autenticación central, bloqueo por intentos, TLS ni bitácora. Es un control operativo, no seguridad robusta.</p>
+
+    <h3>7.7 Recuperación tras falla</h3>
+    <p>Recuperar es volver a un estado válido después de un error humano, un corte de energía, un disco dañado o un ataque. PostgreSQL escribe cada cambio en el WAL (Write-Ahead Log) antes de confirmarlo. Con un respaldo base y los archivos WAL se puede restaurar la base a un instante específico: por ejemplo, justo antes de que alguien borrara una tabla por error.</p>
+    <div class="split">
+      <div>
+        <h4>Respaldo y restauración</h4>
+        <pre><span class="c"># Respaldo lógico comprimido</span>
+pg_dump -Fc robleco &gt; robleco_2026-12-09.dump
+
+<span class="c"># Restauración en una base limpia</span>
+createdb robleco_restaurado
+pg_restore -d robleco_restaurado robleco_2026-12-09.dump</pre>
+      </div>
+      <div>
+        <h4>Recuperación a un punto en el tiempo</h4>
+        <p>Con <code>archive_mode = on</code> y un repositorio de WAL, se restaura el respaldo base y se reproducen los registros hasta el momento deseado. El objetivo se define con RPO (cuánto dato se puede perder) y RTO (cuánto tiempo puede estar caído el sistema).</p>
+      </div>
+    </div>
+    <p><span class="st no">Hoy: no cumple</span> No hay respaldo automático, WAL ni restauración a un punto en el tiempo. El único mecanismo es exportar un JSON a mano. Si se limpia el navegador, se desinstala la APK o se daña el perfil, la operación desaparece. Un respaldo manual no es un plan de recuperación: nadie garantiza que exista, que esté actualizado ni que se haya probado.</p>
+
+    <h3>Resumen de las siete propiedades</h3>
+    <div class="table-wrap">
+      <table class="compact">
+        <thead><tr><th>Propiedad</th><th>Qué exige</th><th>Estado actual</th><th>Qué falta</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Actualización</strong></td><td>Cambios atómicos y concurrencia.</td><td><span class="st no">No cumple</span></td><td>Transacciones, bloqueos y escritura parcial.</td></tr>
+          <tr><td><strong>Control de fallos</strong></td><td>Rechazar datos inválidos y revertir operaciones.</td><td><span class="st part">Parcial</span></td><td>Restricciones de esquema y transacciones.</td></tr>
+          <tr><td><strong>Almacenamiento</strong></td><td>Tipos, índices y crecimiento ordenado.</td><td><span class="st part">Parcial</span></td><td>Tablas, tipos, índices y capacidad.</td></tr>
+          <tr><td><strong>Consulta</strong></td><td>SQL, uniones y reportes eficientes.</td><td><span class="st part">Parcial</span></td><td>Motor SQL y vistas.</td></tr>
+          <tr><td><strong>Reglas integradas</strong></td><td>Validación en el motor, no solo en la pantalla.</td><td><span class="st no">No cumple</span></td><td>Dominios, <code>CHECK</code>, <code>FK</code> y disparadores.</td></tr>
+          <tr><td><strong>Control de acceso</strong></td><td>Autenticación central y privilegios mínimos.</td><td><span class="st part">Parcial</span></td><td>Hash, roles de BD, TLS y auditoría.</td></tr>
+          <tr><td><strong>Recuperación</strong></td><td>Respaldos automáticos y restauración probada.</td><td><span class="st no">No cumple</span></td><td>WAL, PITR y plan de continuidad.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <!-- ============ 08 · OBJETIVOS ============ -->
+  <section class="section" id="objetivos">
+    <div class="eyebrow">08 · Valor esperado</div>
+    <h2><span class="h-num">08</span>Cinco objetivos de la base de datos</h2>
+    <p class="lead">Además de las propiedades técnicas, el sistema debe cumplir cinco objetivos de negocio: reducir la redundancia, facilitar el trabajo compartido, mejorar la seguridad, sostener la consistencia y centralizar la administración. Estos objetivos explican por qué no basta con mejorar la interfaz.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Objetivo</th><th>Qué significa en Roble &amp; Co.</th><th>Hoy</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Reducir redundancia</strong></td><td>Que un producto, cliente o proveedor exista una sola vez y se referencie desde las operaciones.</td><td><span class="st no">No cumple</span></td></tr>
+          <tr><td><strong>Facilitar el trabajo compartido</strong></td><td>Que caja, almacén y gerencia vean la misma información en tiempo real.</td><td><span class="st no">No cumple</span></td></tr>
+          <tr><td><strong>Mejorar la seguridad</strong></td><td>Credenciales protegidas, permisos en el servidor y rastro de cambios.</td><td><span class="st no">No cumple</span></td></tr>
+          <tr><td><strong>Apoyar la consistencia</strong></td><td>Que una venta, un pago y un movimiento de inventario sean una sola verdad.</td><td><span class="st no">No cumple</span></td></tr>
+          <tr><td><strong>Centralizar la administración</strong></td><td>Un solo lugar para respaldos, usuarios, esquema, monitoreo y capacidad.</td><td><span class="st no">No cumple</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>8.1 Reducción de redundancia</h3>
+    <p>La redundancia es la repetición innecesaria de un dato. Un poco de repetición controlada puede ser útil (el precio cobrado en un ticket), pero la repetición sin control genera anomalías: si el nombre de un proveedor cambia, hay que actualizarlo en todos los productos; si una categoría se escribe de dos formas, los reportes se separan.</p>
+    <p>El modelo propuesto usa catálogos y claves foráneas: <code>categorias</code>, <code>proveedores</code>, <code>clientes</code> y <code>productos</code> se guardan una vez. Las ventas y compras referencian esos registros con <code>id_producto</code>, <code>id_cliente</code> o <code>id_proveedor</code>. El detalle conserva precio y costo históricos, pero no duplica la ficha completa del producto.</p>
+    <p><span class="st no">Hoy: no cumple</span> La WebApp separa productos, clientes y ventas en arreglos, lo cual ayuda, pero los productos guardan la categoría y el proveedor como texto (<code>categoria: 'Salas'</code>, <code>proveedor: 'Muebles del Valle'</code>), no como referencias. Además, el JSON completo se copia en cada dispositivo, de modo que la misma información existe muchas veces sin coordinación. La redundancia no es solo interna: es una copia por equipo.</p>
+
+    <h3>8.2 Fácil de compartir</h3>
+    <p>Compartir no es enviar un archivo por mensajería. Es que varias personas trabajen sobre la misma fuente de verdad, con permisos distintos y sin pisarse. Una base central permite que la cajera registre una venta, el almacén vea el stock actualizado y gerencia consulte el corte del día desde otro equipo, sin exportar ni importar nada.</p>
+    <p>La propuesta logra esto con PostgreSQL en un servidor accesible por la API, sesiones autenticadas y consultas concurrentes. La WebApp y la APK dejan de ser dueñas de los datos y se convierten en clientes. El alcance puede empezar en la red local de la mueblería y luego publicarse con HTTPS.</p>
+    <p><span class="st no">Hoy: no cumple</span> Cada navegador y cada APK tienen su propio <code>localStorage</code>. No hay sincronización. Compartir un respaldo JSON crea una copia que pronto queda desactualizada; si dos personas lo importan, vuelven a divergir. La aplicación dice, con razón, «datos guardados únicamente en este navegador».</p>
+
+    <h3>8.3 Mejora de seguridad</h3>
+    <p>La seguridad de una base de datos combina autenticación, autorización, cifrado en tránsito, protección de credenciales, respaldos y auditoría. La propuesta guarda solo un hash de la contraseña o PIN (nunca el valor original), valida la sesión en el servidor, aplica permisos con roles de PostgreSQL y registra las operaciones sensibles. La API usa consultas parametrizadas para evitar inyección SQL y limita los intentos de acceso.</p>
+    <p><span class="st no">Hoy: no cumple</span> Los PIN están en texto plano dentro del JSON, la sesión es un identificador en <code>sessionStorage</code> y los permisos se comprueban en el cliente. Cualquier persona con el dispositivo puede abrir las herramientas de desarrollo y leer o modificar los datos. El propio README reconoce que es un control operativo, no una autenticación robusta. No hay TLS, bloqueo por intentos ni bitácora central.</p>
+
+    <h3>8.4 Apoyo de consistencia</h3>
+    <p>La consistencia significa que las reglas se cumplen en todo momento y que todas las aplicaciones ven el mismo estado. PostgreSQL la sostiene con transacciones ACID, restricciones y un único lugar de escritura. Si una venta descuenta stock, inserta el detalle y registra el pago, las tres cosas se confirman juntas o ninguna. Si una falla, se revierte.</p>
+    <p><span class="st no">Hoy: no cumple</span> No hay coordinación entre dispositivos. Dos cajas pueden vender la última pieza y ambas quedar registradas; los totales de dos equipos pueden diferir; un respaldo importado puede traer stock negativo o ventas sin cliente. La aplicación valida mucho en el momento, pero no puede garantizar un estado global porque no existe un estado global.</p>
+
+    <h3>8.5 Centralización de la administración</h3>
+    <p>Administrar centralmente significa tener un solo esquema, un calendario de respaldos, monitoreo de espacio y rendimiento, gestión de usuarios y un historial de migraciones. Cuando hay que cambiar una regla o restaurar una copia, se hace en un lugar y no en cada teléfono. También se simplifica la capacitación y el soporte.</p>
+    <p><span class="st no">Hoy: no cumple</span> La administración es manual y dispersa: cada dispositivo tiene su copia, su respaldo y su versión. No hay monitoreo, no hay inventario de versiones, no hay un lugar donde ver quién tiene qué. La única herramienta de mantenimiento es el botón de respaldo JSON.</p>
+
+    <div class="callout ok">
+      <span class="bar"></span>
+      <div><b>El objetivo no es «tener una base de datos» por moda</b>Es que la información deje de depender de un dispositivo y se convierta en un activo administrado. Los cinco objetivos se traducen en menos pérdidas, menos retrabajo, mejores controles y decisiones con datos completos.</div>
+    </div>
+  </section>
+  <!-- ============ 09 · DIAGNÓSTICO ============ -->
+  <section class="section" id="diagnostico">
+    <div class="eyebrow">09 · Evaluación honesta</div>
+    <h2><span class="h-num">09</span>Diagnóstico: qué no cumple la versión actual</h2>
+    <p class="lead">Esta es la sección más importante para responder al encargo. La aplicación funciona como prototipo, pero <strong>no cumple los requisitos de una base de datos centralizada</strong>. De 17 criterios evaluados, ninguno se cumple por completo: 4 son parciales y 13 no se cumplen.</p>
+
+    <div class="callout danger">
+      <span class="bar"></span>
+      <div><b>Veredicto global</b>La versión actual no tiene base de datos central, no usa un SGBD, no define dominios formales, no garantiza concurrencia, no comparte información entre dispositivos y no ofrece recuperación ante fallas. Lo que existe es un almacenamiento local de tipo clave-valor con un JSON, suficiente para la demostración, insuficiente para la operación real de Roble &amp; Co.</div>
+    </div>
+
+    <h3>Cómo se evaluó</h3>
+    <p>Se revisó el código y la documentación entregados. Un criterio se marca <span class="st yes">Cumple</span> solo si está implementado y se aplica de forma central; <span class="st part">Parcial</span> si existe una versión limitada, solo en el cliente o sin garantías; <span class="st no">No cumple</span> si no existe o no puede sostener el requisito. No se otorgan puntos por funcionalidad de pantalla que no esté respaldada por el almacenamiento.</p>
+
+    <div class="table-wrap">
+      <table class="compact">
+        <thead>
+          <tr><th>#</th><th>Requisito</th><th>Evidencia en la versión actual</th><th>Estado</th><th>Qué se necesita</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td><strong>Base de datos centralizada</strong></td><td>No hay servidor ni fuente única; cada dispositivo guarda su JSON.</td><td><span class="st no">No cumple</span></td><td>Base <code>robleco</code> en PostgreSQL y API compartida.</td></tr>
+          <tr><td>2</td><td><strong>SGBD</strong></td><td>No hay motor de base de datos; solo <code>localStorage</code>.</td><td><span class="st no">No cumple</span></td><td>Instalar y administrar PostgreSQL 16+.</td></tr>
+          <tr><td>3</td><td><strong>Dominios formales</strong></td><td>Validaciones sueltas en JavaScript; sin <code>CREATE DOMAIN</code>.</td><td><span class="st no">No cumple</span></td><td>Dominios de monto, SKU, correo, rol, estado y método.</td></tr>
+          <tr><td>4</td><td><strong>Independencia lógica</strong></td><td>El esquema está implícito en objetos JS; cambios acoplados a la UI.</td><td><span class="st no">No cumple</span></td><td>Esquema explícito, vistas y API con contrato estable.</td></tr>
+          <tr><td>5</td><td><strong>Independencia física</strong></td><td>El almacenamiento lo impone el navegador; no hay índices ni tablespaces.</td><td><span class="st no">No cumple</span></td><td>Motor que abstraiga archivos, índices y discos.</td></tr>
+          <tr><td>6</td><td><strong>Actualización atómica y concurrente</strong></td><td>Se reescribe el JSON completo; la última pestaña gana.</td><td><span class="st no">No cumple</span></td><td>Transacciones, MVCC y bloqueos de fila.</td></tr>
+          <tr><td>7</td><td><strong>Control de fallos</strong></td><td>Hay <code>try/catch</code> y validaciones, pero no transacciones ni restricciones.</td><td><span class="st part">Parcial</span></td><td><code>NOT NULL</code>, <code>CHECK</code>, <code>FK</code> y reversión.</td></tr>
+          <tr><td>8</td><td><strong>Almacenamiento estructurado</strong></td><td>Persiste, pero en un documento JSON con cuota y sin tipos.</td><td><span class="st part">Parcial</span></td><td>Tablas tipadas, índices y plan de capacidad.</td></tr>
+          <tr><td>9</td><td><strong>Consulta declarativa</strong></td><td>Reportes con <code>filter</code>, <code>map</code> y <code>reduce</code>; no hay SQL.</td><td><span class="st part">Parcial</span></td><td>SQL, <code>JOIN</code>, agregados y vistas.</td></tr>
+          <tr><td>10</td><td><strong>Reglas integradas en la BD</strong></td><td>Las reglas viven en <code>db.js</code> y se pueden saltar desde el cliente.</td><td><span class="st no">No cumple</span></td><td>Dominios, restricciones, disparadores y funciones.</td></tr>
+          <tr><td>11</td><td><strong>Control de acceso</strong></td><td>Roles y PIN en el cliente; PIN en texto plano; sin TLS ni auditoría.</td><td><span class="st part">Parcial</span></td><td>Hash, sesión de servidor, roles de BD y bitácora.</td></tr>
+          <tr><td>12</td><td><strong>Recuperación tras falla</strong></td><td>Solo respaldo manual JSON; sin WAL ni restauración probada.</td><td><span class="st no">No cumple</span></td><td>Respaldos automáticos, WAL y PITR.</td></tr>
+          <tr><td>13</td><td><strong>Reducción de redundancia</strong></td><td>Categorías y proveedores como texto; copia completa por dispositivo.</td><td><span class="st no">No cumple</span></td><td>Catálogos, claves foráneas y 3FN.</td></tr>
+          <tr><td>14</td><td><strong>Fácil de compartir</strong></td><td>Datos aislados por navegador o APK; sin sincronización.</td><td><span class="st no">No cumple</span></td><td>Acceso concurrente a una fuente central.</td></tr>
+          <tr><td>15</td><td><strong>Mejora de seguridad</strong></td><td>Credenciales legibles y permisos evadibles desde el cliente.</td><td><span class="st no">No cumple</span></td><td>Hash, autorización en servidor, TLS y auditoría.</td></tr>
+          <tr><td>16</td><td><strong>Apoyo de consistencia</strong></td><td>Dos dispositivos pueden tener inventarios y ventas distintas.</td><td><span class="st no">No cumple</span></td><td>ACID, restricciones y una sola fuente de verdad.</td></tr>
+          <tr><td>17</td><td><strong>Administración centralizada</strong></td><td>Cada equipo se respalda y se actualiza por separado.</td><td><span class="st no">No cumple</span></td><td>Un esquema, respaldos, monitoreo y migraciones.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><b>13</b><span>Requisitos no cumplidos</span></div>
+      <div class="kpi"><b>4</b><span>Cumplidos parcialmente</span></div>
+      <div class="kpi"><b>0</b><span>Cumplidos por completo</span></div>
+      <div class="kpi"><b>17</b><span>Total evaluado</span></div>
+    </div>
+
+    <h3>Los cinco faltantes más importantes</h3>
+    <ol class="bullets">
+      <li><strong>No hay base de datos compartida.</strong> Sin ella, el resto de los requisitos no puede sostenerse: no se comparte, no se centraliza y no se coordina.</li>
+      <li><strong>No hay SGBD.</strong> No existe un motor que valide, proteja, consulte y recupere. El navegador no sustituye a PostgreSQL.</li>
+      <li><strong>No hay dominios ni reglas integradas.</strong> Las validaciones están en la interfaz y se pueden evadir; un respaldo alterado puede entrar sin control.</li>
+      <li><strong>No hay seguridad robusta.</strong> PIN en texto plano, permisos en el cliente y ausencia de auditoría son suficientes para una demo, no para datos reales.</li>
+      <li><strong>No hay recuperación.</strong> Un borrado del navegador, un teléfono perdido o un archivo dañado pueden eliminar la operación sin vuelta atrás.</li>
+    </ol>
+
+    <h3>Lo que sí se reconoce</h3>
+    <p>Sería injusto decir que la entrega «no sirve». La WebApp demuestra el flujo completo, tiene una interfaz clara, separa roles, calcula totales, controla stock y permite exportar un respaldo. Es un prototipo funcional valioso. El diagnóstico no descalifica el trabajo: señala que la capa de datos todavía no alcanza el nivel de una base de datos y que ese es el siguiente paso técnico.</p>
+
+    <div class="callout warn">
+      <span class="bar"></span>
+      <div><b>Qué no se debe afirmar</b>No es correcto decir que la WebApp «ya usa una base de datos» ni que la APK «sincroniza con el servidor». Tampoco que los PIN están cifrados o que existe respaldo automático. La documentación y este informe deben describir el estado real: almacenamiento local por dispositivo, sin backend.</div>
+    </div>
+  </section>
+  <!-- ============ 10 · DISEÑO ============ -->
+  <section class="section" id="diseno">
+    <div class="eyebrow">10 · Implementación de referencia</div>
+    <h2><span class="h-num">10</span>Diseño relacional y reglas en SQL</h2>
+    <p class="lead">Esta sección traduce la propuesta a un esquema concreto. No es el código definitivo de producción, pero sí un diseño coherente que puede implementarse, probarse y migrarse. Se muestran las tablas centrales, las restricciones, los índices, las vistas y un disparador de validación.</p>
+
+    <h3>10.1 Tablas centrales</h3>
+    <p>Las 15 tablas del modelo se crean en el esquema <code>public</code> de la base <code>robleco</code>. Se usan claves sustitutas (<code>bigint</code>) para que los identificadores no dependan de valores editables como el SKU o el folio. Las claves foráneas conectan la operación con los catálogos.</p>
+
+    <div class="code-label">Catálogos y seguridad</div>
+    <pre><span class="k">CREATE TABLE</span> roles (
+  id_rol       smallint <span class="k">GENERATED ALWAYS AS IDENTITY PRIMARY KEY</span>,
+  nombre       rol_sistema <span class="k">NOT NULL UNIQUE</span>,
+  descripcion  text
+);
+
+<span class="k">CREATE TABLE</span> usuarios (
+  id_usuario   bigint <span class="k">GENERATED ALWAYS AS IDENTITY PRIMARY KEY</span>,
+  nombre       varchar(80) <span class="k">NOT NULL</span>,
+  correo       correo_valido <span class="k">UNIQUE</span>,
+  pin_hash     text <span class="k">NOT NULL</span>,           <span class="c">-- argon2id o bcrypt, nunca el PIN</span>
+  id_rol       smallint <span class="k">NOT NULL REFERENCES</span> roles(id_rol),
+  activo       boolean <span class="k">NOT NULL DEFAULT</span> true,
+  creado_en    timestamptz <span class="k">NOT NULL DEFAULT</span> now()
+);
+
+<span class="k">CREATE TABLE</span> categorias (
+  id_categoria integer <span class="k">GENERATED ALWAYS AS IDENTITY PRIMARY KEY</span>,
+  nombre       varchar(60) <span class="k">NOT NULL UNIQUE</span>,
+  descripcion  text
+);
+
+<span class="k">CREATE TABLE</span> proveedores (
+  id_proveedor  integer <span class="k">GENERATED ALWAYS AS IDENTITY PRIMARY KEY</span>,
+  nombre        varchar(100) <span class="k">NOT NULL</span>,
+  contacto      varchar(80),
+  telefono      telefono_mx,
+  correo        correo_valido,
+  dias_credito  smallint <span class="k">NOT NULL DEFAULT</span> 0 <span class="k">CHECK</span> (dias_credito &gt;= 0)
+);
+
+<span class="k">CREATE TABLE</span> clientes (
+  id_cliente  bigint <span class="k">GENERATED ALWAYS AS IDENTITY PRIMARY KEY</span>,
+  nombre      varchar(100) <span class="k">NOT NULL</span>,
+  telefono    telefono_mx,
+  correo      correo_valido,
+  direccion   text,
+  creado_en   timestamptz <span class="k">NOT NULL DEFAULT</span> now()
+);
+
+<span class="k">CREATE TABLE</span> productos (
+  id_producto   integer <span class="k">GENERATED ALWAYS AS IDENTITY PRIMARY KEY</span>,
+  sku           sku_producto <span class="k">NOT NULL UNIQUE</span>,
+  nombre        varchar(120) <span class="k">NOT NULL</span>,
+  id_categoria  integer <span class="k">NOT NULL REFERENCES</span> categorias(id_categoria),
+  id_proveedor  integer <span class="k">REFERENCES</span> proveedores(id_proveedor),
+  material      varchar(80),
+  medidas       varchar(80),
+  costo         monto_mxn <span class="k">NOT NULL</span>,
+  precio        monto_mxn <span class="k">NOT NULL</span>,
+  stock         integer <span class="k">NOT NULL DEFAULT</span> 0 <span class="k">CHECK</span> (stock &gt;= 0),
+  stock_minimo  integer <span class="k">NOT NULL DEFAULT</span> 0 <span class="k">CHECK</span> (stock_minimo &gt;= 0),
+  activo        boolean <span class="k">NOT NULL DEFAULT</span> true,
+  <span class="k">CHECK</span> (precio &gt;= 0 <span class="k">AND</span> costo &gt;= 0)
+);</pre>
+
+    <div class="code-label">Operación de ventas</div>
+    <pre><span class="k">CREATE TABLE</span> ventas (
+  id_venta       bigint <span class="k">GENERATED ALWAYS AS IDENTITY PRIMARY KEY</span>,
+  folio          folio_documento <span class="k">NOT NULL UNIQUE</span>,
+  id_cliente     bigint <span class="k">REFERENCES</span> clientes(id_cliente),
+  id_usuario     bigint <span class="k">NOT NULL REFERENCES</span> usuarios(id_usuario),
+  fecha          timestamptz <span class="k">NOT NULL DEFAULT</span> now(),
+  importe_bruto  monto_mxn <span class="k">NOT NULL</span>,
+  descuento      monto_mxn <span class="k">NOT NULL DEFAULT</span> 0,
+  subtotal       monto_mxn <span class="k">NOT NULL</span>,  <span class="c">-- base sin IVA</span>
+  iva            monto_mxn <span class="k">NOT NULL</span>,
+  total          monto_mxn <span class="k">NOT NULL</span>,  <span class="c">-- importe_bruto - descuento</span>
+  metodo_pago    metodo_pago <span class="k">NOT NULL</span>,
+  estado         estado_venta <span class="k">NOT NULL DEFAULT</span> <span class="s">'pagada'</span>,
+  <span class="k">CHECK</span> (total = subtotal + iva),
+  <span class="k">CHECK</span> (total = importe_bruto - descuento),
+  <span class="k">CHECK</span> (descuento &gt;= 0 <span class="k">AND</span> descuento &lt;= importe_bruto)
+);
+
+<span class="k">CREATE TABLE</span> venta_detalle (
+  id_detalle       bigint <span class="k">GENERATED ALWAYS AS IDENTITY PRIMARY KEY</span>,
+  id_venta         bigint <span class="k">NOT NULL REFERENCES</span> ventas(id_venta) <span class="k">ON DELETE CASCADE</span>,
+  id_producto      integer <span class="k">NOT NULL REFERENCES</span> productos(id_producto),
+  cantidad         cantidad_positiva <span class="k">NOT NULL</span>,
+  precio_unitario  monto_mxn <span class="k">NOT NULL</span>,
+  importe          numeric(14,2) <span class="k">GENERATED ALWAYS AS</span> (cantidad * precio_unitario) <span class="k">STORED</span>,
+  <span class="k">UNIQUE</span> (id_venta, id_producto)
+);
+
+<span class="k">CREATE TABLE</span> pagos_venta (
+  id_pago_venta  bigint <span class="k">GENERATED ALWAYS AS IDENTITY PRIMARY KEY</span>,
+  id_venta       bigint <span class="k">NOT NULL REFERENCES</span> ventas(id_venta),
+  fecha          timestamptz <span class="k">NOT NULL DEFAULT</span> now(),
+  monto          monto_mxn <span class="k">NOT NULL CHECK</span> (monto &gt; 0),
+  metodo         metodo_pago <span class="k">NOT NULL</span>,
+  referencia     varchar(40)
+);</pre>
+
+    <div class="code-label">Compras y pagos a proveedores</div>
+    <pre><span class="k">CREATE TABLE</span> compras (
+  id_compra      bigint <span class="k">GENERATED ALWAYS AS IDENTITY PRIMARY KEY</span>,
+  folio          folio_documento <span class="k">NOT NULL UNIQUE</span>,
+  id_proveedor   integer <span class="k">NOT NULL REFERENCES</span> proveedores(id_proveedor),
+  id_usuario     bigint <span class="k">NOT NULL REFERENCES</span> usuarios(id_usuario),
+  fecha          date <span class="k">NOT NULL DEFAULT</span> current_date,
+  vencimiento    date,
+  subtotal       monto_mxn <span class="k">NOT NULL</span>,
+  iva            monto_mxn <span class="k">NOT NULL</span>,
+  total          monto_mxn <span class="k">NOT NULL</span>,
+  estado         varchar(10) <span class="k">NOT NULL DEFAULT</span> <span class="s">'pendiente'</span>,
+  <span class="k">CHECK</span> (total = subtotal + iva),
+  <span class="k">CHECK</span> (estado <span class="k">IN</span> (<span class="s">'pendiente'</span>, <span class="s">'pagada'</span>, <span class="s">'cancelada'</span>))
+);
+
+<span class="k">CREATE TABLE</span> compra_detalle (
+  id_detalle_compra  bigint <span class="k">GENERATED ALWAYS AS IDENTITY PRIMARY KEY</span>,
+  id_compra          bigint <span class="k">NOT NULL REFERENCES</span> compras(id_compra) <span class="k">ON DELETE CASCADE</span>,
+  id_producto        integer <span class="k">NOT NULL REFERENCES</span> productos(id_producto),
+  cantidad           cantidad_positiva <span class="k">NOT NULL</span>,
+  costo_unitario     monto_mxn <span class="k">NOT NULL</span>,
+  importe            numeric(14,2) <span class="k">GENERATED ALWAYS AS</span> (cantidad * costo_unitario) <span class="k">STORED</span>,
+  <span class="k">UNIQUE</span> (id_compra, id_producto)
+);
+
+<span class="k">CREATE TABLE</span> pagos_proveedor (
+  id_pago_prov  bigint <span class="k">GENERATED ALWAYS AS IDENTITY PRIMARY KEY</span>,
+  id_compra     bigint <span class="k">NOT NULL REFERENCES</span> compras(id_compra),
+  fecha         timestamptz <span class="k">NOT NULL DEFAULT</span> now(),
+  monto         monto_mxn <span class="k">NOT NULL CHECK</span> (monto &gt; 0),
+  metodo        metodo_pago <span class="k">NOT NULL</span>,
+  referencia    varchar(40)
+);
+
+</pre>
+
+    <div class="code-label">Inventario, auditoría y configuración</div>
+    <pre><span class="k">CREATE TABLE</span> movimientos_inventario (
+  id_movimiento  bigint <span class="k">GENERATED ALWAYS AS IDENTITY PRIMARY KEY</span>,
+  id_producto    integer <span class="k">NOT NULL REFERENCES</span> productos(id_producto),
+  tipo           tipo_movimiento <span class="k">NOT NULL</span>,
+  cantidad       cantidad_positiva <span class="k">NOT NULL</span>,
+  motivo         varchar(160) <span class="k">NOT NULL</span>,
+  id_usuario     bigint <span class="k">REFERENCES</span> usuarios(id_usuario),
+  fecha          timestamptz <span class="k">NOT NULL DEFAULT</span> now(),
+  referencia     varchar(40)  <span class="c">-- folio de venta o compra</span>
+);
+
+<span class="k">CREATE TABLE</span> auditoria (
+  id_auditoria  bigint <span class="k">GENERATED ALWAYS AS IDENTITY PRIMARY KEY</span>,
+  id_usuario    bigint <span class="k">REFERENCES</span> usuarios(id_usuario),
+  accion        varchar(20) <span class="k">NOT NULL</span>,
+  tabla         varchar(60) <span class="k">NOT NULL</span>,
+  registro_id   bigint,
+  datos         jsonb,
+  fecha         timestamptz <span class="k">NOT NULL DEFAULT</span> now()
+);
+
+<span class="k">CREATE TABLE</span> configuracion (
+  clave    varchar(40) <span class="k">PRIMARY KEY</span>,
+  valor    text <span class="k">NOT NULL</span>,
+  descripcion text
+);</pre>
+    <h3>10.2 Índices y vistas</h3>
+    <p>Los índices aceleran las consultas que más se repiten: ventas por fecha, productos por SKU, movimientos por producto y stock bajo. No se indexa todo, porque cada índice ocupa espacio y hace un poco más lenta la escritura. Las vistas encapsulan reportes y, de paso, refuerzan la independencia lógica.</p>
+
+    <pre><span class="k">CREATE INDEX</span> idx_ventas_fecha
+  <span class="k">ON</span> ventas (fecha <span class="k">DESC</span>);
+<span class="k">CREATE INDEX</span> idx_venta_detalle_producto
+  <span class="k">ON</span> venta_detalle (id_producto);
+<span class="k">CREATE INDEX</span> idx_mov_producto_fecha
+  <span class="k">ON</span> movimientos_inventario (id_producto, fecha <span class="k">DESC</span>);
+<span class="k">CREATE INDEX</span> idx_productos_stock_bajo
+  <span class="k">ON</span> productos (stock)
+  <span class="k">WHERE</span> activo <span class="k">AND</span> stock &lt;= stock_minimo;
+
+<span class="k">CREATE VIEW</span> vista_stock_bajo <span class="k">AS</span>
+<span class="k">SELECT</span> p.sku, p.nombre, p.stock, p.stock_minimo,
+       c.nombre <span class="k">AS</span> categoria, pr.nombre <span class="k">AS</span> proveedor
+  <span class="k">FROM</span> productos p
+  <span class="k">JOIN</span> categorias c  <span class="k">ON</span> c.id_categoria = p.id_categoria
+  <span class="k">LEFT JOIN</span> proveedores pr <span class="k">ON</span> pr.id_proveedor = p.id_proveedor
+ <span class="k">WHERE</span> p.activo <span class="k">AND</span> p.stock &lt;= p.stock_minimo;
+
+<span class="k">CREATE VIEW</span> vista_ventas_dia <span class="k">AS</span>
+<span class="k">SELECT</span> date_trunc(<span class="s">'day'</span>, fecha) <span class="k">AS</span> dia,
+       <span class="k">COUNT</span>(*) <span class="k">AS</span> tickets,
+       <span class="k">SUM</span>(total) <span class="k">AS</span> total,
+       <span class="k">SUM</span>(iva) <span class="k">AS</span> iva
+  <span class="k">FROM</span> ventas
+ <span class="k">WHERE</span> estado &lt;&gt; <span class="s">'cancelada'</span>
+ <span class="k">GROUP BY</span> 1;</pre>
+
+    <h3>10.3 Disparador de validación</h3>
+    <p>La venta se inserta primero y su detalle después, dentro de la misma transacción. Para validar el total cuando ya están todas las líneas, se usa un disparador diferido: se ejecuta al confirmar, no en cada inserción. Si la suma del detalle no coincide con el importe bruto, la transacción completa se revierte.</p>
+
+    <pre><span class="k">CREATE FUNCTION</span> validar_totales_venta() <span class="k">RETURNS</span> trigger <span class="k">AS</span> $$
+<span class="k">DECLARE</span>
+  suma numeric(14,2);
+<span class="k">BEGIN</span>
+  <span class="k">SELECT</span> <span class="k">COALESCE</span>(<span class="k">SUM</span>(importe), 0)
+    <span class="k">INTO</span> suma
+    <span class="k">FROM</span> venta_detalle
+   <span class="k">WHERE</span> id_venta = NEW.id_venta;
+
+  <span class="k">IF</span> suma &lt;&gt; NEW.importe_bruto <span class="k">THEN</span>
+    <span class="k">RAISE EXCEPTION</span> <span class="s">'El detalle suma % y la venta declara %'</span>,
+      suma, NEW.importe_bruto;
+  <span class="k">END IF</span>;
+  <span class="k">RETURN</span> NEW;
+<span class="k">END</span>;
+$$ <span class="k">LANGUAGE</span> plpgsql;
+
+<span class="k">CREATE CONSTRAINT TRIGGER</span> trg_venta_totales
+<span class="k">AFTER INSERT OR UPDATE ON</span> ventas
+<span class="k">DEFERRABLE INITIALLY DEFERRED</span>
+<span class="k">FOR EACH ROW EXECUTE FUNCTION</span> validar_totales_venta();</pre>
+    <p>Un disparador equivalente aplica cada movimiento de inventario al campo <code>stock</code>: suma en entradas, resta en salidas y rechaza cualquier resultado negativo. Otro valida que la suma de <code>pagos_venta</code> no exceda el total de la venta. La ventaja es que estas reglas se cumplen incluso si la operación llega por un script o por una integración futura.</p>
+
+    <h3>10.4 Consultas de operación</h3>
+    <p>Con el esquema anterior, los reportes que hoy se recorren en JavaScript se resuelven con SQL. Estas son tres consultas típicas:</p>
+
+    <div class="split">
+      <div>
+        <div class="code-label">Stock bajo</div>
+        <pre><span class="k">SELECT</span> sku, nombre, stock,
+       stock_minimo, categoria
+  <span class="k">FROM</span> vista_stock_bajo
+ <span class="k">ORDER BY</span> stock <span class="k">ASC</span>;</pre>
+      </div>
+      <div>
+        <div class="code-label">Kardex de un producto</div>
+        <pre><span class="k">SELECT</span> fecha, tipo, cantidad,
+       motivo, referencia
+  <span class="k">FROM</span> movimientos_inventario
+ <span class="k">WHERE</span> id_producto = 7
+ <span class="k">ORDER BY</span> fecha <span class="k">DESC</span>;</pre>
+      </div>
+    </div>
+
+    <div class="code-label">Saldo por proveedor (sin duplicar pagos)</div>
+    <pre><span class="k">SELECT</span> p.nombre,
+       <span class="k">COALESCE</span>(c.total, 0) - <span class="k">COALESCE</span>(pg.pagado, 0) <span class="k">AS</span> saldo
+  <span class="k">FROM</span> proveedores p
+  <span class="k">LEFT JOIN</span> (
+    <span class="k">SELECT</span> id_proveedor, <span class="k">SUM</span>(total) <span class="k">AS</span> total
+      <span class="k">FROM</span> compras
+     <span class="k">WHERE</span> estado &lt;&gt; <span class="s">'cancelada'</span>
+     <span class="k">GROUP BY</span> id_proveedor
+  ) c <span class="k">ON</span> c.id_proveedor = p.id_proveedor
+  <span class="k">LEFT JOIN</span> (
+    <span class="k">SELECT</span> c.id_proveedor, <span class="k">SUM</span>(pp.monto) <span class="k">AS</span> pagado
+      <span class="k">FROM</span> pagos_proveedor pp
+      <span class="k">JOIN</span> compras c <span class="k">ON</span> c.id_compra = pp.id_compra
+     <span class="k">GROUP BY</span> c.id_proveedor
+  ) pg <span class="k">ON</span> pg.id_proveedor = p.id_proveedor
+ <span class="k">WHERE</span> <span class="k">COALESCE</span>(c.total, 0) - <span class="k">COALESCE</span>(pg.pagado, 0) &gt; 0
+ <span class="k">ORDER BY</span> saldo <span class="k">DESC</span>;</pre>
+
+    <div class="callout info">
+      <span class="bar"></span>
+      <div><b>Del prototipo a producción</b>El esquema mostrado es una base sólida, no el final. Antes de operar con datos reales faltan pruebas de concurrencia, respaldos automatizados, monitoreo, particiones para el histórico, migraciones versionadas y una revisión de seguridad. La sección 11 ordena ese camino.</div>
+    </div>
+  </section>
+  <!-- ============ 11 · PLAN ============ -->
+  <section class="section" id="plan">
+    <div class="eyebrow">11 · Del prototipo a la operación</div>
+    <h2><span class="h-num">11</span>Plan de implementación y migración</h2>
+    <p class="lead">La migración debe ser incremental: conservar la interfaz que ya funciona, sustituir la capa de almacenamiento y trasladar los datos con verificación. No conviene reescribir todo de golpe ni encender la base de datos un lunes sin haber probado la restauración.</p>
+
+    <h3>Estrategia general</h3>
+    <div class="cards">
+      <div class="card"><h3>1. Conservar la experiencia</h3><p>La WebApp y la APK mantienen sus pantallas. Cambia la forma de obtener y guardar datos, no el flujo de venta.</p></div>
+      <div class="card"><h3>2. Introducir la API</h3><p>La lógica de negocio crítica se mueve al servidor. El cliente deja de decidir permisos y totales.</p></div>
+      <div class="card"><h3>3. Migrar con evidencia</h3><p>Se exporta el JSON actual, se transforma y se comparan conteos, totales y existencias antes de apagar el modo local.</p></div>
+      <div class="card"><h3>4. Operar con respaldo</h3><p>Antes del corte se configura <code>pg_dump</code>, WAL y una restauración de prueba. Sin restauración probada no hay paso a producción.</p></div>
+    </div>
+
+    <h3>Fases propuestas</h3>
+    <div class="table-wrap">
+      <table class="compact">
+        <thead><tr><th>Fase</th><th>Duración</th><th>Actividades</th><th>Entregable / criterio de salida</th></tr></thead>
+        <tbody>
+          <tr><td><strong>1. Modelo y reglas</strong></td><td>1 semana</td><td>Validar entidades, dominios, cardinalidades y reglas con el negocio.</td><td>Diccionario de datos aprobado y diagrama entidad-relación.</td></tr>
+          <tr><td><strong>2. Infraestructura</strong></td><td>1 semana</td><td>Instalar PostgreSQL, crear la base <code>robleco</code>, usuarios y respaldos iniciales.</td><td>Servidor accesible solo por red privada; respaldo y restauración de prueba.</td></tr>
+          <tr><td><strong>3. Esquema y reglas</strong></td><td>2 semanas</td><td>Crear tablas, dominios, índices, vistas, disparadores y migraciones versionadas.</td><td>Esquema reproducible desde cero con un script.</td></tr>
+          <tr><td><strong>4. API y autenticación</strong></td><td>3 semanas</td><td>Endpoints de ventas, inventario, compras, clientes, reportes y usuarios; hash de PIN y sesiones.</td><td>API documentada, pruebas automatizadas y permisos por rol.</td></tr>
+          <tr><td><strong>5. Migración de datos</strong></td><td>1 a 2 semanas</td><td>Exportar JSON, limpiar catálogos, insertar históricos y comparar totales.</td><td>16 productos, 66 ventas, 8 compras y 127 piezas reconciliadas.</td></tr>
+          <tr><td><strong>6. Adaptación de clientes</strong></td><td>2 semanas</td><td>Cambiar <code>db.js</code> por un cliente de API; manejar errores y estados de carga.</td><td>WebApp y APK operando contra la API en ambiente de prueba.</td></tr>
+          <tr><td><strong>7. Seguridad y continuidad</strong></td><td>2 semanas</td><td>TLS, roles de BD, auditoría, respaldos automáticos, monitoreo y pruebas de restauración.</td><td>Restauración exitosa documentada; RPO/RTO acordados.</td></tr>
+          <tr><td><strong>8. Piloto y capacitación</strong></td><td>1 a 2 semanas</td><td>Operar una caja y el almacén en paralelo; capacitar y ajustar.</td><td>Dos semanas sin diferencias críticas; manual de uso.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="table-note">Duración total estimada: 9 a 12 semanas de trabajo académico, con dedicación parcial. En un entorno profesional con equipo completo puede comprimirse, pero no conviene omitir las pruebas de restauración ni la reconciliación de datos.</p>
+
+    <h3>Migración de los datos actuales</h3>
+    <div class="phases">
+      <div class="phase"><b>1. Exportar el respaldo JSON <span>sin modificar el original</span></b><p>Desde Ajustes → Respaldo y datos se descarga el archivo. Se conserva como evidencia y se trabaja sobre una copia.</p></div>
+      <div class="phase"><b>2. Validar la estructura <span>conteos y campos</span></b><p>Verificar que existan productos, ventas, compras, pagos, movimientos y usuarios; detectar campos faltantes o tipos inconsistentes.</p></div>
+      <div class="phase"><b>3. Limpiar catálogos <span>duplicados y formato</span></b><p>Normalizar nombres de categorías y proveedores, correos y teléfonos; decidir qué productos están activos y cuáles son históricos.</p></div>
+      <div class="phase"><b>4. Insertar en orden <span>claves foráneas</span></b><p>Primero roles, usuarios, categorías y proveedores; después clientes y productos; al final ventas, compras, detalles, pagos y movimientos.</p></div>
+      <div class="phase"><b>5. Proteger credenciales <span>hash</span></b><p>Los PIN de demostración no se copian en texto plano: se genera un hash y se obliga a cambiarlos en el primer acceso real.</p></div>
+      <div class="phase"><b>6. Reconciliar <span>prueba de verdad</span></b><p>Comparar por producto el stock final, por venta el total y por proveedor el saldo. Cualquier diferencia se investiga antes del corte.</p></div>
+      <div class="phase"><b>7. Corte controlado <span>piloto</span></b><p>Se congela la captura local, se importa el último delta y se cambia la WebApp a la API. Se mantiene el JSON como respaldo de solo lectura.</p></div>
+    </div>
+
+    <div class="callout warn">
+      <span class="bar"></span>
+      <div><b>El APK necesita una decisión explícita</b>Si la base es central, la APK ya no puede operar completamente sin internet. Para el alcance académico se recomienda un modo <strong>en línea</strong> con mensajes claros cuando no haya conexión. Un modo offline real exigiría SQLite local, una cola de operaciones y un algoritmo de sincronización con resolución de conflictos; es un proyecto aparte, no un detalle que se resuelva con el WebView actual.</div>
+    </div>
+
+    <h3>Riesgos y mitigaciones</h3>
+    <div class="table-wrap">
+      <table class="compact">
+        <thead><tr><th>Riesgo</th><th>Impacto</th><th>Mitigación</th></tr></thead>
+        <tbody>
+          <tr><td>Cortes de internet en la mueblería</td><td>La WebApp no puede vender si depende de la nube.</td><td>Servidor local en la red del negocio o modo en línea con reconexión; evaluar offline en una fase posterior.</td></tr>
+          <tr><td>Datos duplicados o inconsistentes</td><td>Reportes y saldos incorrectos después de migrar.</td><td>Limpieza previa, llaves naturales, reconciliación por producto y venta, y periodo de operación en paralelo.</td></tr>
+          <tr><td>Resistencia al cambio</td><td>Captura incorrecta o uso de copias locales.</td><td>Capacitación por rol, manual breve y acompañamiento durante el piloto.</td></tr>
+          <tr><td>Credenciales débiles</td><td>Acceso no autorizado a información real.</td><td>PIN o contraseña con hash, longitud mínima, bloqueo por intentos y cambio obligatorio.</td></tr>
+          <tr><td>Falla del servidor</td><td>Pérdida de operación y tiempo detenido.</td><td>Respaldos automáticos, WAL, restauración probada y, si el volumen lo exige, réplica.</td></tr>
+          <tr><td>Alcance académico desbordado</td><td>No terminar la entrega.</td><td>Priorizar modelo, API de ventas/inventario y migración; dejar reportes avanzados y offline para fases posteriores.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Criterios de aceptación</h3>
+    <ul class="checklist">
+      <li>La base se crea desde cero con un script y queda documentada.</li>
+      <li>Una venta descuenta stock, inserta detalle y registra pago en una sola transacción.</li>
+      <li>Dos sesiones concurrentes no pueden vender la misma última pieza.</li>
+      <li>Un usuario sin permiso recibe un rechazo del servidor, no solo de la pantalla.</li>
+      <li>Los datos migrados coinciden con el respaldo JSON en conteos y totales.</li>
+      <li>Un respaldo se restaura con éxito en un ambiente limpio y se documenta el tiempo.</li>
+      <li>La WebApp funciona contra la API y muestra errores comprensibles si algo falla.</li>
+    </ul>
+  </section>
+  <!-- ============ 12 · CONCLUSIONES ============ -->
+  <section class="section" id="conclusiones">
+    <div class="eyebrow">12 · Cierre</div>
+    <h2><span class="h-num">12</span>Conclusiones</h2>
+    <p class="lead">Roble &amp; Co. tiene una aplicación que demuestra el negocio, pero todavía no tiene una base de datos. Esa distinción es el centro de este informe. La propuesta no busca descartar lo construido, sino darle una capa de datos que lo vuelva confiable, compartible y recuperable.</p>
+
+    <h3>Lo que se concluye</h3>
+    <div class="rules">
+      <div class="rule"><span class="rn">1</span><div><b>La versión actual es un prototipo local, no un sistema con base de datos.</b><p>La WebApp y la APK guardan un JSON en <code>localStorage</code>. No hay servidor, SGBD, tablas, transacciones, usuarios de base de datos ni respaldo automático. La aplicación funciona, pero el dato depende de un dispositivo.</p></div></div>
+      <div class="rule"><span class="rn">2</span><div><b>Los requisitos solicitados no se cumplen hoy.</b><p>De 17 criterios, 13 no se cumplen y 4 son parciales. Faltan base central, SGBD, dominios formales, independencia lógica y física, concurrencia, reglas integradas, seguridad robusta, recuperación y administración centralizada.</p></div></div>
+      <div class="rule"><span class="rn">3</span><div><b>La propuesta es viable y proporcional al proyecto.</b><p>Una base relacional <code>robleco</code> en PostgreSQL 16+, con 15 tablas, dominios reutilizables, restricciones, disparadores, API y respaldos, cubre los requisitos sin reescribir la interfaz. La migración puede hacerse por fases y con reconciliación de datos.</p></div></div>
+      <div class="rule"><span class="rn">4</span><div><b>El valor está en la operación, no en la tecnología.</b><p>La base de datos permite que caja, almacén y gerencia vean lo mismo, que no se venda stock inexistente, que un pago no exceda el saldo y que un error se pueda revertir. Eso es lo que Roble &amp; Co. necesita para crecer.</p></div></div>
+    </div>
+
+    <h3>Respuesta breve al encargo</h3>
+    <div class="end-note">
+      <p><strong>¿Qué base de datos se usará?</strong> Una base relacional llamada <code>robleco</code>, basada en el modelo relacional y normalizada a 3FN. <strong>¿Qué es un dominio?</strong> El conjunto de valores válidos de un atributo; se usarán dominios para montos, cantidades, SKU, correos, roles, estados y métodos de pago. <strong>¿Qué SGBD?</strong> PostgreSQL 16 o superior, por su integridad, concurrencia, seguridad y recuperación. <strong>¿La versión actual cumple?</strong> No: no tiene base central ni SGBD, y la mayoría de los requisitos están ausentes o solo simulados en el cliente.</p>
+    </div>
+
+    <h3>Siguiente paso inmediato</h3>
+    <p>Antes de escribir código conviene aprobar tres decisiones: el modelo de datos y sus reglas, el alcance del primer piloto (ventas e inventario) y la política de respaldo. Después se implementa el esquema, se expone la API de ventas y se migra una copia de la demostración. Solo cuando esas pruebas pasen se podrá afirmar, con evidencia, que Roble &amp; Co. cuenta con una base de datos.</p>
+
+    <div class="callout ok">
+      <span class="bar"></span>
+      <div><b>Conclusión final</b>La entrega actual es un buen punto de partida, no el final del camino. El siguiente salto no es una pantalla más bonita: es una base de datos central que convierta la operación en información confiable. Con PostgreSQL, dominios bien definidos y una migración ordenada, Roble &amp; Co. puede pasar de una demo local a un sistema que sostiene el negocio.</div>
+    </div>
+  </section>
+
+  <!-- ============ ANEXOS ============ -->
+  <section class="section" id="anexos">
+    <div class="eyebrow">Anexos</div>
+    <h2><span class="h-num">A</span>Glosario, evidencias y referencias</h2>
+
+    <h3>Anexo A · Glosario</h3>
+    <div class="glossary">
+      <div class="gloss"><dt>Base de datos</dt><dd>Colección organizada de datos con esquema, reglas y metadatos, administrada por un SGBD.</dd></div>
+      <div class="gloss"><dt>SGBD</dt><dd>Software que crea, consulta, protege y recupera una base de datos.</dd></div>
+      <div class="gloss"><dt>Esquema</dt><dd>Definición lógica de tablas, columnas, tipos, claves y restricciones.</dd></div>
+      <div class="gloss"><dt>Dominio</dt><dd>Conjunto nombrado de valores válidos para un atributo; no debe confundirse con un dominio web.</dd></div>
+      <div class="gloss"><dt>Tipo de dato</dt><dd>Representación interna de un valor: entero, decimal, texto, fecha, booleano.</dd></div>
+      <div class="gloss"><dt>Clave primaria (PK)</dt><dd>Columna o conjunto de columnas que identifica de forma única cada fila.</dd></div>
+      <div class="gloss"><dt>Clave foránea (FK)</dt><dd>Columna que referencia la clave primaria de otra tabla y garantiza integridad referencial.</dd></div>
+      <div class="gloss"><dt>Restricción</dt><dd>Regla que el motor valida: <code>NOT NULL</code>, <code>UNIQUE</code>, <code>CHECK</code>, <code>FOREIGN KEY</code>.</dd></div>
+      <div class="gloss"><dt>Normalización</dt><dd>Proceso de organizar tablas para evitar redundancia y anomalías de actualización.</dd></div>
+      <div class="gloss"><dt>Tercera forma normal (3FN)</dt><dd>Nivel en el que no hay dependencias transitivas entre atributos no clave.</dd></div>
+      <div class="gloss"><dt>Transacción</dt><dd>Unidad de trabajo que se confirma completa o se revierte completa.</dd></div>
+      <div class="gloss"><dt>ACID</dt><dd>Atomicidad, consistencia, aislamiento y durabilidad: garantías de una transacción.</dd></div>
+      <div class="gloss"><dt>MVCC</dt><dd>Control de concurrencia multiversión: lectores y escritores no se bloquean innecesariamente.</dd></div>
+      <div class="gloss"><dt>WAL</dt><dd>Registro de cambios previo a la escritura; base de la durabilidad y la recuperación.</dd></div>
+      <div class="gloss"><dt>PITR</dt><dd>Recuperación a un punto en el tiempo usando un respaldo base y los registros WAL.</dd></div>
+      <div class="gloss"><dt>RPO / RTO</dt><dd>Pérdida máxima de datos aceptable / tiempo máximo de interrupción aceptable.</dd></div>
+      <div class="gloss"><dt>Rol de BD</dt><dd>Identidad con privilegios definidos mediante <code>GRANT</code> y <code>REVOKE</code>.</dd></div>
+      <div class="gloss"><dt>Vista</dt><dd>Consulta guardada que se presenta como una tabla y aísla a la aplicación del esquema base.</dd></div>
+      <div class="gloss"><dt>Índice</dt><dd>Estructura auxiliar que acelera búsquedas a costa de espacio y escritura.</dd></div>
+      <div class="gloss"><dt>Disparador</dt><dd>Función que se ejecuta automáticamente ante un evento de la tabla.</dd></div>
+      <div class="gloss"><dt>Migración</dt><dd>Cambio versionado y reproducible del esquema o de los datos.</dd></div>
+      <div class="gloss"><dt>LocalStorage</dt><dd>Almacenamiento clave-valor del navegador; útil para preferencias, no para una base compartida.</dd></div>
+    </div>
+
+    <h3>Anexo B · Evidencias revisadas</h3>
+    <div class="table-wrap">
+      <table class="compact">
+        <thead><tr><th>Evidencia</th><th>Ubicación</th><th>Qué demuestra</th></tr></thead>
+        <tbody>
+          <tr><td>Clave de almacenamiento <code>robleco_erp_v1</code></td><td><code>webapp/assets/js/db.js</code></td><td>Toda la operación vive en un solo documento JSON del navegador.</td></tr>
+          <tr><td><code>loadDB()</code> / <code>persist()</code></td><td><code>webapp/assets/js/db.js</code></td><td>Se lee y se reescribe el JSON completo; no hay tablas ni transacciones.</td></tr>
+          <tr><td><code>SEED_VERSION = 7</code></td><td><code>webapp/assets/js/db.js</code></td><td>Hay versionado de la semilla, pero no migraciones formales de esquema.</td></tr>
+          <tr><td>Usuario y PIN en el arreglo <code>usuarios</code></td><td><code>webapp/assets/js/db.js</code></td><td>Los PIN de demostración están en texto plano.</td></tr>
+          <tr><td><code>sessionStorage</code> con <code>robleco_sesion_v1</code></td><td><code>webapp/assets/js/app.js</code></td><td>La sesión se guarda en el cliente, no en un servidor.</td></tr>
+          <tr><td><code>validarPin()</code> y <code>puede()</code></td><td><code>webapp/assets/js/db.js</code></td><td>La autenticación y los permisos se validan en JavaScript.</td></tr>
+          <tr><td>Respaldo JSON manual</td><td>Ajustes → Respaldo y datos</td><td>Existe exportación, pero no respaldo automático ni restauración programada.</td></tr>
+          <tr><td>WebView y copia local</td><td><code>mobile/source/app/src/main/java/com/robleco/app/MainActivity.java</code></td><td>La APK carga la WebApp; no incorpora SQLite ni sincronización.</td></tr>
+          <tr><td>README del proyecto</td><td><code>README.md</code> y <code>mobile/README.md</code></td><td>Se declara expresamente que no hay backend compartido y que los datos son por dispositivo.</td></tr>
+          <tr><td>Datos de la demo</td><td>Semilla de la WebApp</td><td>16 productos, 8 categorías, 6 clientes, 5 proveedores, 8 compras, 66 ventas, 115 movimientos, 4 usuarios y 127 piezas.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Anexo C · Referencias</h3>
+    <ol class="bullets">
+      <li>Codd, E. F. (1970). <em>A Relational Model of Data for Large Shared Data Banks</em>. Communications of the ACM, 13(6). DOI: 10.1145/362384.362685.</li>
+      <li>Date, C. J. <em>An Introduction to Database Systems</em>. Addison-Wesley.</li>
+      <li>Silberschatz, A., Korth, H. y Sudarshan, S. <em>Database System Concepts</em>. McGraw-Hill.</li>
+      <li>Elmasri, R. y Navathe, S. <em>Fundamentals of Database Systems</em>. Pearson.</li>
+      <li>PostgreSQL Global Development Group. <em>PostgreSQL 16 Documentation</em>. https://www.postgresql.org/docs/16/</li>
+      <li>PostgreSQL. <em>CREATE DOMAIN</em>. https://www.postgresql.org/docs/16/sql-createdomain.html</li>
+      <li>PostgreSQL. <em>Transaction Isolation</em>. https://www.postgresql.org/docs/16/transaction-iso.html</li>
+      <li>PostgreSQL. <em>Continuous Archiving and Point-in-Time Recovery</em>. https://www.postgresql.org/docs/16/continuous-archiving.html</li>
+      <li>PostgreSQL. <em>GRANT</em>. https://www.postgresql.org/docs/16/sql-grant.html</li>
+      <li>OWASP Foundation. <em>OWASP Top Ten</em>. https://owasp.org/www-project-top-ten/</li>
+    </ol>
+
+    <div class="end-note">
+      <strong>Nota de alcance.</strong> Este informe describe una propuesta de diseño y un plan de implementación. No afirma que la base de datos PostgreSQL, la API ni las migraciones estén ya construidas. La WebApp y la APK entregadas siguen usando almacenamiento local hasta que se ejecute el plan de la sección 11.
+    </div>
+  </section>
+
+  <!-- ============ PIE ============ -->
+  <footer class="doc-footer">
+    <div>
+      <b>Roble &amp; Co.</b> · Base de datos, dominio y SGBD<br>
+      Luis Arias y Máximo Artigas · Diciembre de 2026
+    </div>
+    <div class="right">
+      Documento complementario al Informe del Proyecto<br>
+      Versión 1.0 · Proyecto académico
+    </div>
+  </footer>
+</main>
+</body>
+</html>

@@ -155,6 +155,18 @@
   .card li { margin-bottom: 4px; }
   .card li::marker { color: var(--accent); }
   .card-actions { margin-top: auto; display: flex; flex-wrap: wrap; gap: 7px; }
+  .subreport {
+    margin-top: 12px;
+    display: flex; align-items: center; justify-content: space-between; gap: 18px;
+    padding: 15px 18px;
+    border: 1px dashed var(--line);
+    border-radius: 15px;
+    background: var(--surface-2);
+  }
+  .subreport .eyebrow { margin-bottom: 3px; }
+  .subreport strong { display: block; font-family: var(--serif); font-size: 16px; font-weight: 600; color: var(--ink); }
+  .subreport p { margin: 2px 0 0; font-size: 11.5px; line-height: 1.5; color: var(--muted); }
+  .subreport .card-actions { margin-top: 0; flex: none; }
 
   .btn {
     display: inline-flex; align-items: center; justify-content: center;
@@ -336,6 +348,18 @@
           <a class="btn ghost" href="mobile/README.md">Ver detalles</a>
         </div>
       </article>
+    </div>
+
+    <div class="subreport">
+      <div>
+        <div class="eyebrow">Informe complementario</div>
+        <strong>Base de datos, dominio y SGBD</strong>
+        <p>Diagnóstico del modelo actual y propuesta relacional en PostgreSQL: dominios, DDL, independencia de datos y plan de migración.</p>
+      </div>
+      <div class="card-actions">
+        <a class="btn ghost" href="informe/Informe-Base-de-Datos-Roble-Co.html">Ver HTML</a>
+        <a class="btn ghost" href="informe/Informe-Base-de-Datos-Roble-Co.pdf">PDF</a>
+      </div>
     </div>
 
     <div class="access">

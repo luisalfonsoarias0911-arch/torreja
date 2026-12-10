@@ -49,11 +49,13 @@
      ========================================================= */
   function readSession() {
     try {
+      if (!M.api.hasToken()) return null;
       var id = sessionStorage.getItem(M.SESSION_KEY);
       if (!id) return null;
       var user = M.usuario(id);
       if (!user || user.activo === false) {
         sessionStorage.removeItem(M.SESSION_KEY);
+        M.api.clearToken();
         return null;
       }
       return user;
@@ -69,6 +71,8 @@
   M.logout = function () {
     M.currentUser = null;
     try { sessionStorage.removeItem(M.SESSION_KEY); } catch (e) {}
+    M.api.logout().catch(function () {});
+    M.api.clearToken();
     document.body.classList.remove('nav-open');
     loginState = { user: null, pin: '' };
     renderLogin();
@@ -116,7 +120,7 @@
                   '<div><strong>' + M.esc(r.label) + '</strong><span>' + M.esc(r.desc) + '</span></div></div>';
               }).join('') +
             '</div>' +
-            '<div class="login-intro-foot">' + M.icon('shield', 14) + ' Datos guardados únicamente en este navegador.</div>' +
+            '<div class="login-intro-foot">' + M.icon('shield', 14) + ' Datos centralizados en PostgreSQL.</div>' +
           '</section>' +
           '<section class="login-panel">' +
             '<div id="login-flow"></div>' +
@@ -135,9 +139,9 @@
       if (!activos.length) {
         flow.innerHTML =
           '<div class="login-step-head"><span class="login-step-num">!</span><div><h2>Sin usuarios activos</h2>' +
-          '<p>No hay cuentas habilitadas en este equipo.</p></div></div>' +
+          '<p>No hay cuentas habilitadas en este momento.</p></div></div>' +
           '<div class="empty-block" style="padding:26px 10px"><span class="ico">' + M.icon('users', 28) + '</span>' +
-          '<h3>Restaura los datos de ejemplo</h3><p>Abre la consola del navegador y ejecuta <strong>M.resetDemo()</strong>, o restaura un respaldo.</p></div>';
+          '<h3>Pide acceso a un administrador</h3><p>Un administrador puede crear tu cuenta desde <strong>Usuarios y roles</strong>.</p></div>';
         return;
       }
       flow.innerHTML =
@@ -207,9 +211,9 @@
         });
       }
 
-      function fail() {
+      function fail(message) {
         var error = M.byId('pin-error', flow);
-        if (error) error.textContent = 'PIN incorrecto. Intenta de nuevo.';
+        if (error) error.textContent = message || 'PIN incorrecto. Intenta de nuevo.';
         var dots = M.byId('pin-dots', flow);
         if (dots) {
           dots.classList.add('shake');
@@ -219,13 +223,24 @@
         setTimeout(paintDots, 180);
       }
 
+      var submitting = false;
       function submit() {
-        if (loginState.pin.length !== 4) return;
-        if (!M.validarPin(loginState.user.id, loginState.pin)) return fail();
-        var user = loginState.user;
-        M.currentUser = user;
-        saveSession(user);
-        startApp(true);
+        if (submitting || loginState.pin.length !== 4) return;
+        submitting = true;
+        M.api.login(loginState.user.id, loginState.pin).then(function (res) {
+          M.currentUser = res.usuario;
+          saveSession(res.usuario);
+          return M.loadDB();
+        }).then(function () {
+          submitting = false;
+          startApp(true);
+        }).catch(function (err) {
+          submitting = false;
+          if (err.status === 429) return fail(err.message);
+          if (err.status === 401) return fail('PIN incorrecto. Intenta de nuevo.');
+          M.api.clearToken();
+          fail('No se pudo cargar la información desde PostgreSQL.');
+        });
       }
 
       function push(d) {
@@ -434,9 +449,12 @@
       '</div></div></div>';
     var btn = M.byId('err-reset');
     if (btn) btn.addEventListener('click', function () {
-      M.resetDemo();
-      if (!M.refreshSession()) return;
-      M.go('panel');
+      M.resetDemo().then(function () {
+        if (!M.refreshSession()) return;
+        M.go('panel');
+      }).catch(function (err) {
+        M.toast('No se pudo restaurar: ' + err.message, 'error');
+      });
     });
   }
 
@@ -581,16 +599,50 @@
     return true;
   };
 
+  function renderConnectionError(err) {
+    var app = M.byId('app');
+    var base = M.api.base();
+    app.innerHTML =
+      '<div class="login-screen">' +
+        '<div class="login-shell" style="grid-template-columns:1fr">' +
+          '<section class="login-panel">' +
+            '<div class="empty-block" style="padding:46px 28px">' +
+              '<span class="ico">' + M.icon('alert', 34) + '</span>' +
+              '<h3>No se pudo conectar con PostgreSQL</h3>' +
+              '<p>Enciende el backend con <strong>npm start</strong> en la carpeta <code>server</code> y verifica que la base esté creada.</p>' +
+              '<p class="small muted">Servidor configurado: <code>' + M.esc(base) + '</code></p>' +
+              '<p class="small muted">' + M.esc(err && err.message ? err.message : 'Error de conexión.') + '</p>' +
+              '<button class="btn btn-primary" id="conn-retry" style="margin-top:14px">Reintentar</button>' +
+            '</div>' +
+          '</section>' +
+        '</div>' +
+      '</div>';
+    var retry = M.byId('conn-retry');
+    if (retry) retry.addEventListener('click', function () { location.reload(); });
+  }
+
   function init() {
-    M.loadDB();
     bindGlobals();
-    var user = readSession();
-    if (user) {
-      M.currentUser = user;
-      startApp(false);
-    } else {
-      renderLogin();
-    }
+    M.loadBootstrap().then(function () {
+      if (!M.api.hasToken()) return renderLogin();
+      return M.loadDB().then(function () {
+        var user = readSession();
+        if (!user) {
+          M.api.clearToken();
+          return renderLogin();
+        }
+        M.currentUser = user;
+        startApp(false);
+      }).catch(function (err) {
+        if (err.status === 401) {
+          M.api.clearToken();
+          return renderLogin();
+        }
+        renderConnectionError(err);
+      });
+    }).catch(function (err) {
+      renderConnectionError(err);
+    });
   }
 
   if (document.readyState === 'loading') {

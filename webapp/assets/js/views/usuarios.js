@@ -114,13 +114,14 @@
           danger: true
         }).then(function (ok) {
           if (!ok) return;
-          var res = M.eliminarUsuario(u.id);
-          if (res.error) {
-            M.toast(res.error, 'error');
-            return;
-          }
-          M.toast('Usuario eliminado.', 'success');
-          refresh();
+          return M.eliminarUsuario(u.id).then(function (res) {
+            if (res.error) {
+              M.toast(res.error, 'error');
+              return;
+            }
+            M.toast('Usuario eliminado.', 'success');
+            refresh();
+          });
         });
       }
     });
@@ -157,8 +158,8 @@
             '</select>' +
             (actual ? '<small class="help">No puedes cambiar tu propio rol.</small>' : '<small class="help">Define qué módulos verá y si puede editar.</small>') +
           '</label>' +
-          '<label class="field"><span>PIN de acceso <i class="req">*</i></span>' +
-            '<input name="pin" inputmode="numeric" maxlength="4" pattern="\\d{4}" value="' + M.esc(editando ? '' : '') + '" placeholder="4 dígitos" autocomplete="off">' +
+          '<label class="field"><span>PIN de acceso' + (editando ? '' : ' <i class="req">*</i>') + '</span>' +
+            '<input name="pin" inputmode="numeric" maxlength="4" pattern="\\d{4}" value="" placeholder="' + (editando ? 'Nuevo PIN (opcional)' : '4 dígitos') + '" autocomplete="off">' +
             '<small class="error">Debe tener 4 dígitos y no repetirse.</small>' +
             (editando ? '<small class="help">Déjalo en blanco para conservar el PIN actual.</small>' : '') +
           '</label>' +
@@ -193,30 +194,34 @@
           var d = M.formData(form);
           if (actual) d.rol = u.rol;
           if (actual) d.activo = true;
-          if (editando && !d.pin) d.pin = u.pin;
           if (!d.nombre) {
             var wrap = form.querySelector('[name="nombre"]').closest('.field');
             wrap.classList.add('invalid');
             form.querySelector('[name="nombre"]').focus();
             return;
           }
-          if (!/^\d{4}$/.test(String(d.pin || ''))) {
+          if ((!editando || d.pin) && !/^\d{4}$/.test(String(d.pin || ''))) {
             var pinWrap = form.querySelector('[name="pin"]').closest('.field');
             pinWrap.classList.add('invalid');
             form.querySelector('[name="pin"]').focus();
             return;
           }
-          var res = editando ? M.actualizarUsuario(u.id, d) : M.crearUsuario(d);
-          if (res.error) {
-            M.toast(res.error, 'error');
-            return;
-          }
-          if (actual) M.currentUser = res.usuario;
-          M.toast(editando ? 'Usuario actualizado.' : 'Usuario creado.', 'success');
-          m.close();
-          if (actual) M.startApp(false);
-          else if (onSaved) onSaved();
-          else M.renderCurrent();
+          var submitBtn = m.el.querySelector('button[type="submit"]');
+          if (submitBtn) submitBtn.disabled = true;
+          var action = editando ? M.actualizarUsuario(u.id, d) : M.crearUsuario(d);
+          action.then(function (res) {
+            if (submitBtn) submitBtn.disabled = false;
+            if (res.error) {
+              M.toast(res.error, 'error');
+              return;
+            }
+            if (actual) M.currentUser = res.usuario;
+            M.toast(editando ? 'Usuario actualizado.' : 'Usuario creado.', 'success');
+            m.close();
+            if (actual) M.startApp(false);
+            else if (onSaved) onSaved();
+            else M.renderCurrent();
+          });
         });
       }
     });

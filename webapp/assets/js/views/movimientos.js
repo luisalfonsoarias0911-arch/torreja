@@ -91,14 +91,13 @@
       tbody.innerHTML = list.map(function (m) {
         var p = M.producto(m.productoId);
         var t = TIPOS[m.tipo] || { label: m.tipo, className: 'badge-neutral' };
-        var tone = p ? M.tone(p.categoria) : { bg: '#efe1d3', ink: '#6b4326' };
         var signo = m.cantidad > 0 ? '+' : '';
         var color = m.cantidad > 0 ? 'var(--green)' : 'var(--accent)';
         return '<tr>' +
           '<td><div class="small nowrap">' + M.fmtDate(m.fecha) + '</div><div class="tiny muted">' + M.fmtTime(m.fecha) + '</div></td>' +
           '<td><span class="badge ' + t.className + '">' + t.label + '</span></td>' +
           '<td>' + (p
-            ? '<div class="cell-product"><span class="thumb sm" style="--tone-bg:' + tone.bg + ';--tone-ink:' + tone.ink + '">' + M.esc(M.initials(p.nombre)) + '</span>' +
+            ? '<div class="cell-product">' + M.productThumb(p, 'sm') +
               '<div class="meta"><div class="small" style="font-weight:600">' + M.esc(p.nombre) + '</div><div class="tiny muted">' + M.esc(p.sku) + '</div></div></div>'
             : '<span class="muted small">Producto eliminado</span>') + '</td>' +
           '<td class="num" style="color:' + color + ';font-weight:700">' + signo + m.cantidad + '</td>' +

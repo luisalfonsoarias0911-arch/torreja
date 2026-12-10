@@ -341,6 +341,53 @@ window.M = window.M || {};
     return rows.map(function (row) { return row.map(M.csvValue).join(','); }).join('\r\n');
   };
 
+  /* Optimiza la foto en el navegador antes de subirla: máximo 1400 px y JPEG. */
+  M.comprimirImagen = function (file, maxLado, calidad) {
+    return new Promise(function (resolve, reject) {
+      var nombreArchivo = String(file && file.name || '');
+      var tipoValido = file && (/^image\/(jpeg|png|webp)$/i.test(file.type) ||
+        (!file.type && /\.(jpe?g|png|webp)$/i.test(nombreArchivo)));
+      if (!file || !tipoValido) {
+        reject(new Error('Elige una imagen JPG, PNG o WebP.'));
+        return;
+      }
+      if (file.size > 20 * 1024 * 1024) {
+        reject(new Error('La imagen original supera 20 MB.'));
+        return;
+      }
+      var reader = new FileReader();
+      reader.onerror = function () { reject(new Error('No se pudo leer la imagen.')); };
+      reader.onload = function () {
+        var img = new Image();
+        img.onerror = function () { reject(new Error('El archivo no es una imagen válida.')); };
+        img.onload = function () {
+          var max = maxLado || 1400;
+          var w = img.naturalWidth || img.width;
+          var h = img.naturalHeight || img.height;
+          var escala = Math.min(1, max / Math.max(w, h));
+          var canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(w * escala));
+          canvas.height = Math.max(1, Math.round(h * escala));
+          var ctx = canvas.getContext('2d');
+          if (!ctx) {
+            reject(new Error('El navegador no pudo procesar la imagen.'));
+            return;
+          }
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          try {
+            resolve(canvas.toDataURL('image/jpeg', calidad || 0.85));
+          } catch (e) {
+            reject(new Error('No se pudo optimizar la imagen.'));
+          }
+        };
+        img.src = String(reader.result || '');
+      };
+      reader.readAsDataURL(file);
+    });
+  };
+
   /* ---------- colores por categoría ---------- */
   var PALETTE = [
     { bg: '#efe1d3', ink: '#6b4326' },
@@ -365,6 +412,17 @@ window.M = window.M || {};
     if (!parts.length) return '?';
     if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
     return (parts[0][0] + parts[1][0]).toUpperCase();
+  };
+
+  M.productThumb = function (producto, size) {
+    var p = producto || {};
+    var t = M.tone(p.categoria);
+    var clases = 'thumb' + (size ? ' ' + size : '') + (p.imagen ? ' has-img' : '');
+    var contenido = p.imagen
+      ? '<img src="' + M.esc(M.api.assetUrl(p.imagen)) + '" alt="" loading="lazy">'
+      : M.esc(M.initials(p.nombre));
+    return '<span class="' + clases + '" style="--tone-bg:' + t.bg + ';--tone-ink:' + t.ink + '">' +
+      contenido + '</span>';
   };
 
   M.chipBadge = function (text, tone) {

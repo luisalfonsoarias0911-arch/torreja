@@ -8,6 +8,8 @@
   M.SEED_VERSION = 7;
   M.STORAGE_KEY = KEY;
   M.SESSION_KEY = 'robleco_sesion_v1';
+  M.stateVersion = 0;
+  M._saveChain = Promise.resolve();
 
   /* ---------- roles y permisos ---------- */
   M.ROLES = {
@@ -253,52 +255,42 @@
   };
 
   M.crearUsuario = function (data) {
-    var v = M.validarUsuario(data);
-    if (v.error) return v;
-    var user = {
-      id: M.uid('usr'),
-      nombre: v.nombre,
-      rol: v.rol,
-      pin: v.pin,
-      activo: v.activo,
-      creado: new Date().toISOString()
-    };
-    M.db.usuarios.push(user);
-    M.persist();
-    return { usuario: user };
+    return M.api.createUser(data).then(function (res) {
+      M.db.usuarios.push(res.usuario);
+      return { usuario: res.usuario };
+    }).catch(function (err) {
+      return { error: err.message };
+    });
   };
 
   M.actualizarUsuario = function (id, data) {
     var user = M.usuario(id);
-    if (!user) return { error: 'No se encontró el usuario.' };
+    if (!user) return Promise.resolve({ error: 'No se encontró el usuario.' });
     if (M.currentUser && M.currentUser.id === id && (data.rol !== user.rol || data.activo === false)) {
-      return { error: 'No puedes cambiar tu propio rol ni desactivar tu sesión.' };
+      return Promise.resolve({ error: 'No puedes cambiar tu propio rol ni desactivar tu sesión.' });
     }
-    var v = M.validarUsuario(data, id);
-    if (v.error) return v;
-    user.nombre = v.nombre;
-    user.rol = v.rol;
-    user.pin = v.pin;
-    user.activo = v.activo;
-    M.persist();
-    return { usuario: user };
+    return M.api.updateUser(id, data).then(function (res) {
+      for (var i = 0; i < M.db.usuarios.length; i++) {
+        if (M.db.usuarios[i].id === id) M.db.usuarios[i] = res.usuario;
+      }
+      return { usuario: res.usuario };
+    }).catch(function (err) {
+      return { error: err.message };
+    });
   };
 
   M.eliminarUsuario = function (id) {
     if (M.currentUser && M.currentUser.id === id) {
-      return { error: 'No puedes eliminar la sesión activa.' };
+      return Promise.resolve({ error: 'No puedes eliminar la sesión activa.' });
     }
     var user = M.usuario(id);
-    if (!user) return { error: 'No se encontró el usuario.' };
-    var admins = (M.db.usuarios || []).filter(function (u) {
-      return u.rol === 'admin' && u.activo !== false && u.id !== id;
+    if (!user) return Promise.resolve({ error: 'No se encontró el usuario.' });
+    return M.api.deleteUser(id).then(function () {
+      M.db.usuarios = M.db.usuarios.filter(function (u) { return u.id !== id; });
+      return { ok: true };
+    }).catch(function (err) {
+      return { error: err.message };
     });
-    if (user.rol === 'admin' && admins.length === 0) {
-      return { error: 'Debe existir al menos un administrador activo.' };
-    }
-    M.db.usuarios = M.db.usuarios.filter(function (u) { return u.id !== id; });
-    M.persist();
-    return { ok: true };
   };
 
   function fechaLocal(value) {
@@ -446,6 +438,7 @@
         stock: p.base,
         minimo: p.minimo,
         proveedor: p.proveedor,
+        imagen: '',
         activo: true,
         creado: daysFrom(now, -320 + i * 4).toISOString(),
         notas: ''
@@ -625,65 +618,80 @@
 
   M.buildSeed = buildSeed;
 
-  /* ---------- carga / guardado ---------- */
+  /* ---------- carga / guardado contra PostgreSQL ---------- */
+  M.loadBootstrap = function () {
+    return M.api.bootstrap().then(function (data) {
+      M.db = {
+        meta: { version: M.SEED_VERSION, creado: new Date().toISOString(), demo: true },
+        config: data.config || {},
+        usuarios: data.usuarios || [],
+        productos: [],
+        clientes: [],
+        proveedores: [],
+        compras: [],
+        pagos: [],
+        ventas: [],
+        movimientos: []
+      };
+      return M.db;
+    });
+  };
+
   M.loadDB = function () {
-    try {
-      var raw = localStorage.getItem(KEY);
-      if (raw) {
-        var parsed = JSON.parse(raw);
-        if (parsed && parsed.productos && parsed.ventas && parsed.config) {
-          M.db = parsed;
-          if (!M.db.movimientos) M.db.movimientos = [];
-          if (!M.db.clientes) M.db.clientes = [];
-          var migrated = ensureSupplierData(M.db);
-          if (ensureUsers(M.db)) migrated = true;
-          if (M.db.meta) M.db.meta.version = M.SEED_VERSION;
-          if (migrated) M.persist();
-          return M.db;
-        }
-      }
-    } catch (e) {
-      console.warn('No se pudo leer el almacenamiento local:', e);
-    }
-    M.db = buildSeed();
-    M.persist();
-    return M.db;
+    return M.api.getState().then(function (data) {
+      var db = data.state;
+      if (!db || !db.config) throw new Error('El servidor no devolvió un estado válido.');
+      M.db = db;
+      if (!Array.isArray(M.db.movimientos)) M.db.movimientos = [];
+      if (!Array.isArray(M.db.clientes)) M.db.clientes = [];
+      if (!Array.isArray(M.db.proveedores)) M.db.proveedores = buildProveedoresFromProducts(M.db.productos);
+      if (!Array.isArray(M.db.compras)) M.db.compras = [];
+      if (!Array.isArray(M.db.pagos)) M.db.pagos = [];
+      if (!Array.isArray(M.db.usuarios)) M.db.usuarios = [];
+      M.stateVersion = Number(data.version) || 1;
+      return M.db;
+    });
   };
 
   M.persist = function () {
-    try {
-      localStorage.setItem(KEY, JSON.stringify(M.db));
-      return true;
-    } catch (e) {
-      console.error(e);
-      M.toast('No se pudo guardar: el almacenamiento está lleno o bloqueado.', 'error');
-      return false;
-    }
+    if (!M.db) return Promise.resolve(false);
+    var snapshot = JSON.parse(JSON.stringify(M.db));
+    delete snapshot.usuarios;
+
+    M._saveChain = M._saveChain.then(function () {
+      return M.api.saveState(snapshot, M.stateVersion).then(function (res) {
+        M.stateVersion = Number(res.version) || M.stateVersion;
+        return true;
+      }).catch(function (err) {
+        if (err.status === 409) {
+          M.toast('Otra persona guardó cambios. Recargando la versión más reciente…', 'warning');
+          setTimeout(function () { location.reload(); }, 1400);
+        } else if (err.status === 401) {
+          M.toast('La sesión expiró. Vuelve a entrar.', 'error');
+          setTimeout(function () { location.reload(); }, 1400);
+        } else {
+          M.toast('No se pudo guardar en PostgreSQL: ' + err.message, 'error');
+        }
+        return false;
+      });
+    });
+    return M._saveChain;
   };
 
   M.resetDemo = function () {
-    M.db = buildSeed();
-    M.persist();
+    return M.api.reset().then(function (res) {
+      M.db = res.state;
+      M.stateVersion = Number(res.version) || M.stateVersion;
+      return M.db;
+    });
   };
 
   M.clearAll = function () {
-    var users = (M.db && Array.isArray(M.db.usuarios) && M.db.usuarios.length)
-      ? M.db.usuarios
-      : buildUsuarios(new Date());
-    M.db = {
-      meta: { version: M.SEED_VERSION, creado: new Date().toISOString(), demo: false },
-      config: defaultConfig(),
-      usuarios: users,
-      productos: [],
-      clientes: [],
-      proveedores: [],
-      compras: [],
-      pagos: [],
-      ventas: [],
-      movimientos: []
-    };
-    M.persist();
-    return M.db;
+    return M.api.clear().then(function (res) {
+      M.db = res.state;
+      M.stateVersion = Number(res.version) || M.stateVersion;
+      return M.db;
+    });
   };
 
   /* ---------- búsquedas ---------- */
@@ -1141,22 +1149,17 @@
       var parsed = JSON.parse(text);
       var data = parsed && parsed.data ? parsed.data : parsed;
       if (!data || !Array.isArray(data.productos) || !Array.isArray(data.ventas) || !data.config) {
-        return { error: 'El archivo no tiene el formato esperado.' };
+        return Promise.resolve({ error: 'El archivo no tiene el formato esperado.' });
       }
-      M.db = data;
-      if (!M.db.clientes) M.db.clientes = [];
-      if (!M.db.movimientos) M.db.movimientos = [];
-      if (!Array.isArray(M.db.proveedores)) M.db.proveedores = buildProveedoresFromProducts(M.db.productos);
-      if (!Array.isArray(M.db.compras)) M.db.compras = [];
-      if (!Array.isArray(M.db.pagos)) M.db.pagos = [];
-      if (!Array.isArray(M.db.usuarios)) M.db.usuarios = buildUsuarios(new Date());
-      ensureUsers(M.db);
-      if (!M.db.config.compraFolio) M.db.config.compraFolio = 1001 + M.db.compras.length;
-      M.db.meta = M.db.meta || { version: M.SEED_VERSION, creado: new Date().toISOString() };
-      M.persist();
-      return { ok: true };
+      return M.api.importBackup(data).then(function (res) {
+        M.db = res.state;
+        M.stateVersion = Number(res.version) || M.stateVersion;
+        return { ok: true };
+      }).catch(function (err) {
+        return { error: err.message };
+      });
     } catch (e) {
-      return { error: 'No se pudo leer el archivo JSON.' };
+      return Promise.resolve({ error: 'No se pudo leer el archivo JSON.' });
     }
   };
 

@@ -605,6 +605,8 @@ img { max-width: 100%; display: block; }
 }
 .thumb.sm { width: 32px; height: 32px; border-radius: 8px; font-size: 11px; }
 .thumb.lg { width: 52px; height: 52px; border-radius: 12px; font-size: 15px; }
+.thumb.has-img { padding: 0; overflow: hidden; background: #f3ece2; }
+.thumb.has-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
 /* badges */
 .badge {
@@ -688,6 +690,44 @@ img { max-width: 100%; display: block; }
 .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
 .form-grid .span2 { grid-column: 1 / -1; }
 .form-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+
+.image-picker {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+.image-preview {
+  width: 112px;
+  height: 84px;
+  flex: none;
+  border-radius: 10px;
+  border: 1px dashed #d5c5b3;
+  background: #fbf7f0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: var(--muted-2);
+  font-size: 10.5px;
+  overflow: hidden;
+}
+.image-preview.has-img { border-style: solid; background: #fff; }
+.image-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.image-preview.loading { opacity: .55; }
+.image-picker-actions { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.image-picker-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+.image-picker .help { font-size: 11px; color: var(--muted); }
+.image-picker .btn:disabled { opacity: .45; cursor: not-allowed; }
+
+@media (max-width: 520px) {
+  .image-picker { flex-direction: column; align-items: flex-start; }
+  .image-preview { width: 100%; height: 130px; }
+}
 
 .search-box { position: relative; display: flex; align-items: center; }
 .search-box .ico { position: absolute; left: 12px; color: var(--muted-2); pointer-events: none; }
@@ -962,6 +1002,23 @@ img { max-width: 100%; display: block; }
   inset: 0;
   background-image: repeating-linear-gradient(115deg, transparent 0 16px, rgba(255, 255, 255, .35) 16px 17px);
   opacity: .5;
+}
+.product-art.has-img::after { display: none; }
+.product-art .art-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+}
+.product-art.has-img .art-cat {
+  color: #fff;
+  opacity: 1;
+  background: rgba(36, 31, 26, .55);
+  border-radius: 4px;
+  padding: 2px 6px;
+  backdrop-filter: blur(4px);
 }
 .product-art .art-letter {
   position: relative;

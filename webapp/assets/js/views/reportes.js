@@ -182,7 +182,8 @@
               var tone = M.tone(prod ? prod.categoria : 'Otros');
               return '<tr>' +
                 '<td><span class="rank-num">' + (i + 1) + '</span></td>' +
-                '<td><div class="cell-product"><span class="thumb sm" style="--tone-bg:' + tone.bg + ';--tone-ink:' + tone.ink + '">' + M.esc(M.initials(t.nombre)) + '</span>' +
+                '<td><div class="cell-product">' + (prod ? M.productThumb(prod, 'sm') :
+                  '<span class="thumb sm" style="--tone-bg:' + tone.bg + ';--tone-ink:' + tone.ink + '">' + M.esc(M.initials(t.nombre)) + '</span>') +
                   '<div class="meta"><div class="small" style="font-weight:600">' + M.esc(t.nombre) + '</div><div class="tiny muted">' + M.esc(t.sku || '') + '</div></div></div></td>' +
                 '<td class="num">' + M.num(t.unidades) + '</td>' +
                 '<td class="num"><strong>' + M.money(t.ingresos, { decimals: 0 }) + '</strong></td>' +

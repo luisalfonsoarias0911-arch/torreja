@@ -121,7 +121,7 @@
         var margen = Number(p.precio) > 0 ? ((Number(p.precio) - Number(p.costo)) / Number(p.precio)) * 100 : 0;
         return '<tr>' +
           '<td><div class="cell-product">' +
-            '<span class="thumb" style="--tone-bg:' + t.bg + ';--tone-ink:' + t.ink + '">' + M.esc(M.initials(p.nombre)) + '</span>' +
+            M.productThumb(p) +
             '<div class="meta"><div class="name">' + M.esc(p.nombre) + '</div><div class="sku">' + M.esc(p.sku) + (p.material ? ' · ' + M.esc(p.material) : '') + '</div></div>' +
           '</div></td>' +
           '<td>' + M.chipBadge(p.categoria, t) + '</td>' +
@@ -215,10 +215,12 @@
     var p = id ? M.producto(id) : null;
     var editando = !!p;
     var categorias = M.categorias();
+    var imagenActual = (p && p.imagen) || '';
+    var imagenNueva = '';
     var valores = p || {
       nombre: '', sku: '', categoria: '', material: '', medidas: '',
       costo: '', precio: '', stock: 0, minimo: M.db.config.minimoDefault || 3,
-      proveedor: '', notas: ''
+      proveedor: '', notas: '', imagen: ''
     };
 
     M.modal({
@@ -227,6 +229,20 @@
       size: 'lg',
       body:
         '<form id="prod-form" class="form-grid" novalidate>' +
+          '<div class="field span2">' +
+            '<span>Imagen del producto</span>' +
+            '<div class="image-picker" id="prod-image-picker">' +
+              '<div class="image-preview" id="prod-image-preview"></div>' +
+              '<div class="image-picker-actions">' +
+                '<div class="image-picker-buttons">' +
+                  '<button type="button" class="btn btn-soft btn-sm" id="prod-image-select">' + M.icon('plus', 14) + ' Elegir imagen</button>' +
+                  '<button type="button" class="btn btn-soft btn-sm" id="prod-image-remove">Quitar</button>' +
+                '</div>' +
+                '<small class="help">JPG, PNG o WebP. La foto se optimiza a 1400 px antes de subirse.</small>' +
+                '<input type="file" id="prod-image-input" accept="image/jpeg,image/png,image/webp" hidden>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
           '<label class="field span2"><span>Nombre del producto <i class="req">*</i></span>' +
             '<input name="nombre" value="' + M.esc(valores.nombre) + '" placeholder="Ej. Sofá Modular Aria" autocomplete="off">' +
             '<small class="error">Escribe el nombre del producto.</small></label>' +
@@ -264,6 +280,45 @@
       onMount: function (m) {
         m.el.querySelector('[data-x="cancel"]').addEventListener('click', m.close);
         var form = M.$('#prod-form', m.el);
+        var preview = M.$('#prod-image-preview', m.el);
+        var inputImagen = M.$('#prod-image-input', m.el);
+        var removeImagen = M.$('#prod-image-remove', m.el);
+        var submitBtn = m.el.querySelector('button[type="submit"][form="prod-form"]');
+
+        function paintImagen() {
+          var src = imagenNueva || (imagenActual ? M.api.assetUrl(imagenActual) : '');
+          preview.classList.toggle('has-img', !!src);
+          preview.innerHTML = src
+            ? '<img src="' + M.esc(src) + '" alt="Vista previa de la imagen">'
+            : M.icon('box', 28) + '<span>Sin imagen</span>';
+          removeImagen.disabled = !src;
+        }
+
+        M.$('#prod-image-select', m.el).addEventListener('click', function () {
+          inputImagen.click();
+        });
+        inputImagen.addEventListener('change', function () {
+          var file = inputImagen.files && inputImagen.files[0];
+          if (!file) return;
+          preview.classList.add('loading');
+          M.comprimirImagen(file).then(function (dataUrl) {
+            imagenNueva = dataUrl;
+            paintImagen();
+            M.toast('Imagen lista para guardar.', 'info');
+          }).catch(function (err) {
+            M.toast(err.message, 'error');
+          }).then(function () {
+            preview.classList.remove('loading');
+            inputImagen.value = '';
+          });
+        });
+        removeImagen.addEventListener('click', function () {
+          imagenNueva = '';
+          imagenActual = '';
+          paintImagen();
+        });
+        paintImagen();
+
         form.addEventListener('submit', function (e) {
           e.preventDefault();
           var d = M.formData(form);
@@ -296,61 +351,82 @@
 
           var stockDeseado = Math.round(Number(d.stock) || 0);
 
-          if (editando) {
-            p.nombre = d.nombre;
-            p.sku = sku;
-            p.categoria = d.categoria;
-            p.material = d.material;
-            p.medidas = d.medidas;
-            p.costo = Number(d.costo);
-            p.precio = Number(d.precio);
-            p.minimo = Math.round(Number(d.minimo) || 0);
-            p.proveedor = d.proveedor;
-            p.notas = d.notas;
-            var delta = stockDeseado - Number(p.stock);
-            if (delta !== 0) {
-              M.registrarMovimiento({
-                productoId: p.id,
-                cantidad: delta,
-                tipo: 'ajuste',
-                motivo: 'Ajuste desde la ficha del producto',
-                ref: ''
-              });
+          function guardar(imagen) {
+            if (editando) {
+              p.nombre = d.nombre;
+              p.sku = sku;
+              p.categoria = d.categoria;
+              p.material = d.material;
+              p.medidas = d.medidas;
+              p.costo = Number(d.costo);
+              p.precio = Number(d.precio);
+              p.minimo = Math.round(Number(d.minimo) || 0);
+              p.proveedor = d.proveedor;
+              p.notas = d.notas;
+              p.imagen = imagen || '';
+              var delta = stockDeseado - Number(p.stock);
+              if (delta !== 0) {
+                M.registrarMovimiento({
+                  productoId: p.id,
+                  cantidad: delta,
+                  tipo: 'ajuste',
+                  motivo: 'Ajuste desde la ficha del producto',
+                  ref: ''
+                });
+              }
+              M.persist();
+              M.toast('Producto actualizado.', 'success');
+            } else {
+              var nuevo = {
+                id: M.uid('prod'),
+                sku: sku,
+                nombre: d.nombre,
+                categoria: d.categoria,
+                material: d.material,
+                medidas: d.medidas,
+                costo: Number(d.costo),
+                precio: Number(d.precio),
+                stock: 0,
+                minimo: Math.round(Number(d.minimo) || 0),
+                proveedor: d.proveedor,
+                notas: d.notas,
+                imagen: imagen || '',
+                activo: true,
+                creado: new Date().toISOString()
+              };
+              M.db.productos.push(nuevo);
+              if (stockDeseado > 0) {
+                M.registrarMovimiento({
+                  productoId: nuevo.id,
+                  cantidad: stockDeseado,
+                  tipo: 'entrada',
+                  motivo: 'Stock inicial del producto',
+                  ref: ''
+                });
+              }
+              M.persist();
+              M.toast('Producto creado con SKU ' + sku + '.', 'success');
             }
-            M.persist();
-            M.toast('Producto actualizado.', 'success');
-          } else {
-            var nuevo = {
-              id: M.uid('prod'),
-              sku: sku,
-              nombre: d.nombre,
-              categoria: d.categoria,
-              material: d.material,
-              medidas: d.medidas,
-              costo: Number(d.costo),
-              precio: Number(d.precio),
-              stock: 0,
-              minimo: Math.round(Number(d.minimo) || 0),
-              proveedor: d.proveedor,
-              notas: d.notas,
-              activo: true,
-              creado: new Date().toISOString()
-            };
-            M.db.productos.push(nuevo);
-            if (stockDeseado > 0) {
-              M.registrarMovimiento({
-                productoId: nuevo.id,
-                cantidad: stockDeseado,
-                tipo: 'entrada',
-                motivo: 'Stock inicial del producto',
-                ref: ''
-              });
-            }
-            M.persist();
-            M.toast('Producto creado con SKU ' + sku + '.', 'success');
+            m.close();
+            M.renderCurrent();
           }
-          m.close();
-          M.renderCurrent();
+
+          if (!imagenNueva) return guardar(imagenActual);
+
+          var htmlOriginal = submitBtn ? submitBtn.innerHTML : '';
+          if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = M.icon('download', 16) + ' Subiendo imagen…';
+          }
+          M.api.uploadImage(imagenNueva).then(function (res) {
+            guardar(res.url);
+          }).catch(function (err) {
+            if (submitBtn) {
+              submitBtn.disabled = false;
+              submitBtn.innerHTML = htmlOriginal;
+            }
+            M.toast('No se pudo subir la imagen: ' + err.message, 'error');
+          });
         });
       }
     });

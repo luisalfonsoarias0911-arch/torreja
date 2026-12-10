@@ -1,0 +1,3856 @@
+{
+  "meta": {
+    "version": 7,
+    "creado": "2026-12-10T13:04:55.518Z",
+    "demo": true
+  },
+  "config": {
+    "tienda": "Roble & Co.",
+    "slogan": "Muebles que cuentan historias",
+    "direccion": "Av. Reforma 128, Col. Centro",
+    "ciudad": "Ciudad de México",
+    "telefono": "55 4821 9070",
+    "email": "hola@robleco.mx",
+    "rfc": "ROB240115H21",
+    "moneda": "MXN",
+    "iva": 16,
+    "ivaIncluido": true,
+    "minimoDefault": 3,
+    "ticketMensaje": "¡Gracias por amueblar tu hogar con nosotros!",
+    "folio": 1106,
+    "compraFolio": 1009
+  },
+  "usuarios": [
+    {
+      "id": "usr_1",
+      "nombre": "Lucía Herrera",
+      "rol": "admin",
+      "pin": "1234",
+      "activo": true,
+      "creado": "2026-06-13T13:04:55.509Z"
+    },
+    {
+      "id": "usr_2",
+      "nombre": "Diego Ramírez",
+      "rol": "ventas",
+      "pin": "1111",
+      "activo": true,
+      "creado": "2026-06-25T13:04:55.509Z"
+    },
+    {
+      "id": "usr_3",
+      "nombre": "Mariana Solís",
+      "rol": "almacen",
+      "pin": "2222",
+      "activo": true,
+      "creado": "2026-07-07T13:04:55.509Z"
+    },
+    {
+      "id": "usr_4",
+      "nombre": "Rafael Ortega",
+      "rol": "gerente",
+      "pin": "3333",
+      "activo": true,
+      "creado": "2026-07-19T13:04:55.509Z"
+    }
+  ],
+  "productos": [
+    {
+      "id": "prod_1",
+      "sku": "SOF-101",
+      "nombre": "Sofá Modular Aria",
+      "categoria": "Salas",
+      "material": "Lino gris claro",
+      "medidas": "280 × 95 × 80 cm",
+      "costo": 8900,
+      "precio": 17900,
+      "stock": 9,
+      "minimo": 2,
+      "proveedor": "Muebles del Valle",
+      "activo": true,
+      "creado": "2026-01-24T13:04:55.509Z",
+      "notas": ""
+    },
+    {
+      "id": "prod_2",
+      "sku": "SOF-102",
+      "nombre": "Sofá Cama Nórdico",
+      "categoria": "Salas",
+      "material": "Tela antimanchas",
+      "medidas": "210 × 90 × 85 cm",
+      "costo": 9400,
+      "precio": 18900,
+      "stock": 2,
+      "minimo": 2,
+      "proveedor": "Nórdica Home",
+      "activo": true,
+      "creado": "2026-01-28T13:04:55.509Z",
+      "notas": ""
+    },
+    {
+      "id": "prod_3",
+      "sku": "SLL-101",
+      "nombre": "Sillón Oslo con Otomán",
+      "categoria": "Salas",
+      "material": "Bouclé crema",
+      "medidas": "92 × 80 × 75 cm",
+      "costo": 3600,
+      "precio": 7490,
+      "stock": 6,
+      "minimo": 3,
+      "proveedor": "Nórdica Home",
+      "activo": true,
+      "creado": "2026-02-01T13:04:55.509Z",
+      "notas": ""
+    },
+    {
+      "id": "prod_4",
+      "sku": "MES-101",
+      "nombre": "Mesa de Centro Roble",
+      "categoria": "Mesas",
+      "material": "Roble macizo",
+      "medidas": "120 × 60 × 42 cm",
+      "costo": 1900,
+      "precio": 4290,
+      "stock": 9,
+      "minimo": 4,
+      "proveedor": "Taller Roble",
+      "activo": true,
+      "creado": "2026-02-05T13:04:55.509Z",
+      "notas": ""
+    },
+    {
+      "id": "prod_5",
+      "sku": "COM-101",
+      "nombre": "Comedor Verona 6 Sillas",
+      "categoria": "Comedores",
+      "material": "Parota y metal",
+      "medidas": "200 × 100 × 76 cm",
+      "costo": 13900,
+      "precio": 27900,
+      "stock": 3,
+      "minimo": 2,
+      "proveedor": "Muebles del Valle",
+      "activo": true,
+      "creado": "2026-02-09T13:04:55.509Z",
+      "notas": ""
+    },
+    {
+      "id": "prod_6",
+      "sku": "COM-102",
+      "nombre": "Comedor Extensible Luma",
+      "categoria": "Comedores",
+      "material": "Fresno natural",
+      "medidas": "160–210 × 90 × 76 cm",
+      "costo": 16800,
+      "precio": 33500,
+      "stock": 2,
+      "minimo": 2,
+      "proveedor": "Línea Luma",
+      "activo": true,
+      "creado": "2026-02-13T13:04:55.509Z",
+      "notas": ""
+    },
+    {
+      "id": "prod_7",
+      "sku": "SLL-102",
+      "nombre": "Silla Toscana",
+      "categoria": "Sillas",
+      "material": "Roble y tejido trenzado",
+      "medidas": "46 × 52 × 84 cm",
+      "costo": 980,
+      "precio": 2390,
+      "stock": 34,
+      "minimo": 10,
+      "proveedor": "Taller Roble",
+      "activo": true,
+      "creado": "2026-02-17T13:04:55.509Z",
+      "notas": ""
+    },
+    {
+      "id": "prod_8",
+      "sku": "SLL-103",
+      "nombre": "Silla Tapizada Nara",
+      "categoria": "Sillas",
+      "material": "Terciopelo verde",
+      "medidas": "48 × 54 × 82 cm",
+      "costo": 1250,
+      "precio": 2990,
+      "stock": 20,
+      "minimo": 8,
+      "proveedor": "Nórdica Home",
+      "activo": true,
+      "creado": "2026-02-21T13:04:55.509Z",
+      "notas": ""
+    },
+    {
+      "id": "prod_9",
+      "sku": "REC-101",
+      "nombre": "Recámara Kyoto King",
+      "categoria": "Recámaras",
+      "material": "Nogal y lino",
+      "medidas": "200 × 180 × 110 cm",
+      "costo": 15600,
+      "precio": 31900,
+      "stock": 1,
+      "minimo": 2,
+      "proveedor": "Muebles del Valle",
+      "activo": true,
+      "creado": "2026-02-25T13:04:55.509Z",
+      "notas": ""
+    },
+    {
+      "id": "prod_10",
+      "sku": "REC-102",
+      "nombre": "Cabecera Oslo Queen",
+      "categoria": "Recámaras",
+      "material": "Bouclé gris",
+      "medidas": "170 × 110 × 10 cm",
+      "costo": 3400,
+      "precio": 7290,
+      "stock": 5,
+      "minimo": 3,
+      "proveedor": "Nórdica Home",
+      "activo": true,
+      "creado": "2026-03-01T13:04:55.509Z",
+      "notas": ""
+    },
+    {
+      "id": "prod_11",
+      "sku": "CLO-101",
+      "nombre": "Ropero 4 Puertas Alba",
+      "categoria": "Almacenaje",
+      "material": "MDF laqueado",
+      "medidas": "220 × 60 × 200 cm",
+      "costo": 8200,
+      "precio": 16900,
+      "stock": 4,
+      "minimo": 2,
+      "proveedor": "Alba Storage",
+      "activo": true,
+      "creado": "2026-03-05T13:04:55.509Z",
+      "notas": ""
+    },
+    {
+      "id": "prod_12",
+      "sku": "CLO-102",
+      "nombre": "Cómoda 6 Cajones",
+      "categoria": "Almacenaje",
+      "material": "Roble claro",
+      "medidas": "120 × 45 × 80 cm",
+      "costo": 4300,
+      "precio": 8790,
+      "stock": 6,
+      "minimo": 3,
+      "proveedor": "Taller Roble",
+      "activo": true,
+      "creado": "2026-03-09T13:04:55.509Z",
+      "notas": ""
+    },
+    {
+      "id": "prod_13",
+      "sku": "ESC-101",
+      "nombre": "Escritorio Compacto Nord",
+      "categoria": "Oficina",
+      "material": "Fresno y acero",
+      "medidas": "120 × 55 × 75 cm",
+      "costo": 2800,
+      "precio": 5890,
+      "stock": 7,
+      "minimo": 3,
+      "proveedor": "Nórdica Home",
+      "activo": true,
+      "creado": "2026-03-13T13:04:55.509Z",
+      "notas": ""
+    },
+    {
+      "id": "prod_14",
+      "sku": "LIB-101",
+      "nombre": "Librero Escalera",
+      "categoria": "Almacenaje",
+      "material": "Pino natural",
+      "medidas": "80 × 35 × 180 cm",
+      "costo": 2100,
+      "precio": 4590,
+      "stock": 0,
+      "minimo": 2,
+      "proveedor": "Alba Storage",
+      "activo": true,
+      "creado": "2026-03-17T13:04:55.509Z",
+      "notas": ""
+    },
+    {
+      "id": "prod_15",
+      "sku": "MES-102",
+      "nombre": "Mesa de Noche Duo",
+      "categoria": "Recámaras",
+      "material": "Roble",
+      "medidas": "45 × 40 × 55 cm",
+      "costo": 890,
+      "precio": 1990,
+      "stock": 18,
+      "minimo": 6,
+      "proveedor": "Taller Roble",
+      "activo": true,
+      "creado": "2026-03-21T13:04:55.509Z",
+      "notas": ""
+    },
+    {
+      "id": "prod_16",
+      "sku": "BEN-101",
+      "nombre": "Banca de Entrada",
+      "categoria": "Recibidores",
+      "material": "Madera y ratán",
+      "medidas": "110 × 40 × 45 cm",
+      "costo": 1500,
+      "precio": 3290,
+      "stock": 1,
+      "minimo": 3,
+      "proveedor": "Línea Luma",
+      "activo": true,
+      "creado": "2026-03-25T13:04:55.509Z",
+      "notas": ""
+    }
+  ],
+  "clientes": [
+    {
+      "id": "cli_1",
+      "nombre": "Ana Lucía Herrera",
+      "telefono": "55 1290 4471",
+      "email": "ana.herrera@mail.com",
+      "direccion": "Av. Coyoacán 1420, Del Valle",
+      "notas": "Prefiere entregas por la tarde.",
+      "creado": "2026-03-25T13:04:55.509Z"
+    },
+    {
+      "id": "cli_2",
+      "nombre": "Carlos Mendoza",
+      "telefono": "55 8834 2210",
+      "email": "cmendoza@mail.com",
+      "direccion": "Cerrada de Álamos 21, Nápoles",
+      "notas": "",
+      "creado": "2026-04-12T13:04:55.509Z"
+    },
+    {
+      "id": "cli_3",
+      "nombre": "Fernanda Ríos",
+      "telefono": "55 6104 9932",
+      "email": "fer.rios@mail.com",
+      "direccion": "Av. México 88, Condesa",
+      "notas": "Cliente recurrente · decoradora.",
+      "creado": "2026-04-30T13:04:55.509Z"
+    },
+    {
+      "id": "cli_4",
+      "nombre": "Grupo Terra · Arq. Diego Solís",
+      "telefono": "55 4471 2086",
+      "email": "proyectos@grupoterra.mx",
+      "direccion": "Prol. Vasconcelos 300, Santa Fe",
+      "notas": "Factura a nombre de Grupo Terra SA de CV.",
+      "creado": "2026-05-18T13:04:55.509Z"
+    },
+    {
+      "id": "cli_5",
+      "nombre": "Mariana Beltrán",
+      "telefono": "55 3028 7715",
+      "email": "mariana.b@mail.com",
+      "direccion": "Calle 5 de Mayo 12, Coyoacán",
+      "notas": "",
+      "creado": "2026-06-05T13:04:55.509Z"
+    },
+    {
+      "id": "cli_6",
+      "nombre": "Roberto Aguilar",
+      "telefono": "55 7719 6640",
+      "email": "raguilar@mail.com",
+      "direccion": "Av. Universidad 501, Copilco",
+      "notas": "Solicitó muestra de telas.",
+      "creado": "2026-06-23T13:04:55.509Z"
+    }
+  ],
+  "proveedores": [
+    {
+      "id": "prov_1",
+      "nombre": "Muebles del Valle",
+      "contacto": "Jorge Salinas",
+      "telefono": "55 1204 8830",
+      "email": "ventas@mueblesdelvalle.mx",
+      "direccion": "Av. Industrial 240, Vallejo",
+      "rfc": "MDV180922K12",
+      "diasCredito": 30,
+      "notas": "Entrega a domicilio incluida en compras mayores a 5 piezas.",
+      "activo": true,
+      "creado": "2026-02-03T13:04:55.509Z"
+    },
+    {
+      "id": "prov_2",
+      "nombre": "Nórdica Home",
+      "contacto": "Paula Ferrer",
+      "telefono": "55 3987 1124",
+      "email": "paula@nordicahome.mx",
+      "direccion": "Blvd. Manuel Ávila Camacho 88, Naucalpan",
+      "rfc": "NHO210614Q73",
+      "diasCredito": 15,
+      "notas": "Catálogo de telas y bouclé. Pedidos con 2 semanas de anticipación.",
+      "activo": true,
+      "creado": "2026-02-25T13:04:55.509Z"
+    },
+    {
+      "id": "prov_3",
+      "nombre": "Taller Roble",
+      "contacto": "Miguel Ángel Ortiz",
+      "telefono": "55 6721 4408",
+      "email": "taller@roble.mx",
+      "direccion": "Calle Artesanos 14, Coyoacán",
+      "rfc": "TRO150308H45",
+      "diasCredito": 30,
+      "notas": "Fabricación a medida. Excelente calidad en maderas macizas.",
+      "activo": true,
+      "creado": "2026-03-19T13:04:55.509Z"
+    },
+    {
+      "id": "prov_4",
+      "nombre": "Línea Luma",
+      "contacto": "Sofía Cárdenas",
+      "telefono": "55 2044 7761",
+      "email": "sofia@linealuma.mx",
+      "direccion": "Av. López Mateos 1200, Guadalajara",
+      "rfc": "LLU190127P28",
+      "diasCredito": 15,
+      "notas": "Muebles extensibles y recibidores. Factura por correo.",
+      "activo": true,
+      "creado": "2026-04-10T13:04:55.509Z"
+    },
+    {
+      "id": "prov_5",
+      "nombre": "Alba Storage",
+      "contacto": "Ricardo Peña",
+      "telefono": "55 8812 3390",
+      "email": "ricardo@albastorage.mx",
+      "direccion": "Parque Industrial Norte 56, Tultitlán",
+      "rfc": "AST170905R61",
+      "diasCredito": 30,
+      "notas": "Almacenaje y clósets. Entrega en 5 días hábiles.",
+      "activo": true,
+      "creado": "2026-05-02T13:04:55.509Z"
+    }
+  ],
+  "compras": [
+    {
+      "id": "cmp_1",
+      "folio": "CMP-1001",
+      "ref": "FAC-8841",
+      "fecha": "2026-11-20T14:15:00.000Z",
+      "proveedorId": "prov_3",
+      "proveedorNombre": "Taller Roble",
+      "items": [
+        {
+          "productoId": "prod_7",
+          "sku": "SLL-102",
+          "nombre": "Silla Toscana",
+          "cantidad": 12,
+          "costo": 980
+        }
+      ],
+      "subtotal": 11760,
+      "iva": 1881.6,
+      "total": 13641.6,
+      "estado": "pendiente",
+      "vencimiento": "2026-12-20T14:15:00.000Z",
+      "notas": "Compra a crédito.",
+      "creado": "2026-11-20T14:15:00.000Z"
+    },
+    {
+      "id": "cmp_2",
+      "folio": "CMP-1002",
+      "ref": "FAC-9012",
+      "fecha": "2026-11-28T15:22:00.000Z",
+      "proveedorId": "prov_2",
+      "proveedorNombre": "Nórdica Home",
+      "items": [
+        {
+          "productoId": "prod_8",
+          "sku": "SLL-103",
+          "nombre": "Silla Tapizada Nara",
+          "cantidad": 8,
+          "costo": 1250
+        }
+      ],
+      "subtotal": 10000,
+      "iva": 1600,
+      "total": 11600,
+      "estado": "pendiente",
+      "vencimiento": "2026-12-13T15:22:00.000Z",
+      "notas": "Compra a crédito.",
+      "creado": "2026-11-28T15:22:00.000Z"
+    },
+    {
+      "id": "cmp_3",
+      "folio": "CMP-1003",
+      "ref": "FAC-9188",
+      "fecha": "2026-12-04T16:29:00.000Z",
+      "proveedorId": "prov_3",
+      "proveedorNombre": "Taller Roble",
+      "items": [
+        {
+          "productoId": "prod_12",
+          "sku": "CLO-102",
+          "nombre": "Cómoda 6 Cajones",
+          "cantidad": 5,
+          "costo": 4300
+        }
+      ],
+      "subtotal": 21500,
+      "iva": 3440,
+      "total": 24940,
+      "estado": "pagada",
+      "vencimiento": "2026-12-04T16:29:00.000Z",
+      "notas": "Compra de contado.",
+      "creado": "2026-12-04T16:29:00.000Z"
+    },
+    {
+      "id": "cmp_4",
+      "folio": "CMP-1004",
+      "ref": "FAC-8620",
+      "fecha": "2026-11-02T17:36:00.000Z",
+      "proveedorId": "prov_1",
+      "proveedorNombre": "Muebles del Valle",
+      "items": [
+        {
+          "productoId": "prod_1",
+          "sku": "SOF-101",
+          "nombre": "Sofá Modular Aria",
+          "cantidad": 2,
+          "costo": 8900
+        }
+      ],
+      "subtotal": 17800,
+      "iva": 2848,
+      "total": 20648,
+      "estado": "pendiente",
+      "vencimiento": "2026-12-02T17:36:00.000Z",
+      "notas": "Compra a crédito.",
+      "creado": "2026-11-02T17:36:00.000Z"
+    },
+    {
+      "id": "cmp_5",
+      "folio": "CMP-1005",
+      "ref": "FAC-9104",
+      "fecha": "2026-11-30T18:43:00.000Z",
+      "proveedorId": "prov_4",
+      "proveedorNombre": "Línea Luma",
+      "items": [
+        {
+          "productoId": "prod_6",
+          "sku": "COM-102",
+          "nombre": "Comedor Extensible Luma",
+          "cantidad": 1,
+          "costo": 16800
+        }
+      ],
+      "subtotal": 16800,
+      "iva": 2688,
+      "total": 19488,
+      "estado": "pendiente",
+      "vencimiento": "2026-12-15T18:43:00.000Z",
+      "notas": "Compra a crédito.",
+      "creado": "2026-11-30T18:43:00.000Z"
+    },
+    {
+      "id": "cmp_6",
+      "folio": "CMP-1006",
+      "ref": "FAC-8975",
+      "fecha": "2026-11-14T14:50:00.000Z",
+      "proveedorId": "prov_5",
+      "proveedorNombre": "Alba Storage",
+      "items": [
+        {
+          "productoId": "prod_14",
+          "sku": "LIB-101",
+          "nombre": "Librero Escalera",
+          "cantidad": 4,
+          "costo": 2100
+        }
+      ],
+      "subtotal": 8400,
+      "iva": 1344,
+      "total": 9744,
+      "estado": "pendiente",
+      "vencimiento": "2026-12-14T14:50:00.000Z",
+      "notas": "Compra a crédito.",
+      "creado": "2026-11-14T14:50:00.000Z"
+    },
+    {
+      "id": "cmp_7",
+      "folio": "CMP-1007",
+      "ref": "FAC-8511",
+      "fecha": "2026-10-23T15:17:00.000Z",
+      "proveedorId": "prov_2",
+      "proveedorNombre": "Nórdica Home",
+      "items": [
+        {
+          "productoId": "prod_10",
+          "sku": "REC-102",
+          "nombre": "Cabecera Oslo Queen",
+          "cantidad": 3,
+          "costo": 3400
+        }
+      ],
+      "subtotal": 10200,
+      "iva": 1632,
+      "total": 11832,
+      "estado": "pagada",
+      "vencimiento": "2026-10-23T15:17:00.000Z",
+      "notas": "Compra de contado.",
+      "creado": "2026-10-23T15:17:00.000Z"
+    },
+    {
+      "id": "cmp_8",
+      "folio": "CMP-1008",
+      "ref": "FAC-8744",
+      "fecha": "2026-11-07T16:24:00.000Z",
+      "proveedorId": "prov_3",
+      "proveedorNombre": "Taller Roble",
+      "items": [
+        {
+          "productoId": "prod_4",
+          "sku": "MES-101",
+          "nombre": "Mesa de Centro Roble",
+          "cantidad": 6,
+          "costo": 1900
+        }
+      ],
+      "subtotal": 11400,
+      "iva": 1824,
+      "total": 13224,
+      "estado": "pendiente",
+      "vencimiento": "2026-11-22T16:24:00.000Z",
+      "notas": "Compra a crédito.",
+      "creado": "2026-11-07T16:24:00.000Z"
+    }
+  ],
+  "pagos": [
+    {
+      "id": "pago_1",
+      "compraId": "cmp_1",
+      "proveedorId": "prov_3",
+      "fecha": "2026-11-24T16:30:00.000Z",
+      "monto": 4000,
+      "metodo": "Transferencia",
+      "referencia": "Abono inicial",
+      "notas": ""
+    },
+    {
+      "id": "pago_2",
+      "compraId": "cmp_2",
+      "proveedorId": "prov_2",
+      "fecha": "2026-12-02T16:30:00.000Z",
+      "monto": 3000,
+      "metodo": "Transferencia",
+      "referencia": "Abono inicial",
+      "notas": ""
+    },
+    {
+      "id": "pago_3",
+      "compraId": "cmp_3",
+      "proveedorId": "prov_3",
+      "fecha": "2026-12-08T16:30:00.000Z",
+      "monto": 24940,
+      "metodo": "Transferencia",
+      "referencia": "Pago de contado",
+      "notas": ""
+    },
+    {
+      "id": "pago_4",
+      "compraId": "cmp_4",
+      "proveedorId": "prov_1",
+      "fecha": "2026-11-06T16:30:00.000Z",
+      "monto": 10000,
+      "metodo": "Transferencia",
+      "referencia": "Abono inicial",
+      "notas": ""
+    },
+    {
+      "id": "pago_7",
+      "compraId": "cmp_7",
+      "proveedorId": "prov_2",
+      "fecha": "2026-10-27T16:30:00.000Z",
+      "monto": 11832,
+      "metodo": "Transferencia",
+      "referencia": "Pago de contado",
+      "notas": ""
+    }
+  ],
+  "ventas": [
+    {
+      "id": "sale_mxhkkdspe338go",
+      "folio": "VTA-1040",
+      "fecha": "2026-09-27T14:22:00.000Z",
+      "clienteId": "cli_3",
+      "clienteNombre": "Fernanda Ríos",
+      "items": [
+        {
+          "productoId": "prod_1",
+          "sku": "SOF-101",
+          "nombre": "Sofá Modular Aria",
+          "precio": 17900,
+          "costo": 8900,
+          "cantidad": 2
+        }
+      ],
+      "bruto": 35800,
+      "descuento": 0,
+      "subtotal": 30862.07,
+      "iva": 4937.93,
+      "total": 35800,
+      "costo": 17800,
+      "metodo": "Efectivo",
+      "efectivoRecibido": 35800,
+      "cambio": 0,
+      "estado": "pagada",
+      "notas": ""
+    },
+    {
+      "id": "sale_mxhkkdspi9w8pa",
+      "folio": "VTA-1041",
+      "fecha": "2026-09-29T23:07:00.000Z",
+      "clienteId": "cli_1",
+      "clienteNombre": "Ana Lucía Herrera",
+      "items": [
+        {
+          "productoId": "prod_4",
+          "sku": "MES-101",
+          "nombre": "Mesa de Centro Roble",
+          "precio": 4290,
+          "costo": 1900,
+          "cantidad": 1
+        }
+      ],
+      "bruto": 4290,
+      "descuento": 0,
+      "subtotal": 3698.28,
+      "iva": 591.72,
+      "total": 4290,
+      "costo": 1900,
+      "metodo": "Efectivo",
+      "efectivoRecibido": 4300,
+      "cambio": 10,
+      "estado": "pagada",
+      "notas": ""
+    },
+    {
+      "id": "sale_mxhkkdspcnew3l",
+      "folio": "VTA-1042",
+      "fecha": "2026-10-01T17:51:00.000Z",
+      "clienteId": "cli_6",
+      "clienteNombre": "Roberto Aguilar",
+      "items": [
+        {
+          "productoId": "prod_1",
+          "sku": "SOF-101",
+          "nombre": "Sofá Modular Aria",
+          "precio": 17900,
+          "costo": 8900,
+          "cantidad": 2
+        },
+        {
+          "productoId": "prod_6",
+          "sku": "COM-102",
+          "nombre": "Comedor Extensible Luma",
+          "precio": 33500,
+          "costo": 16800,
+          "cantidad": 1
+        }
+      ],
+      "bruto": 69300,
+      "descuento": 3465,
+      "subtotal": 56754.31,
+      "iva": 9080.69,
+      "total": 65835,
+      "costo": 34600,
+      "metodo": "Tarjeta",
+      "efectivoRecibido": 0,
+      "cambio": 0,
+      "estado": "pagada",
+      "notas": ""
+    },
+    {
+      "id": "sale_mxhkkdspobm3mw",
+      "folio": "VTA-1043",
+      "fecha": "2026-10-03T21:09:00.000Z",
+      "clienteId": "cli_3",
+      "clienteNombre": "Fernanda Ríos",
+      "items": [
+        {
+          "productoId": "prod_14",
+          "sku": "LIB-101",
+          "nombre": "Librero Escalera",
+          "precio": 4590,
+          "costo": 2100,
+          "cantidad": 1
+        }
+      ],
+      "bruto": 4590,
+      "descuento": 459,
+      "subtotal": 3561.21,
+      "iva": 569.79,
+      "total": 4131,
+      "costo": 2100,
+      "metodo": "MSI 3 meses",
+      "efectivoRecibido": 0,
+      "cambio": 0,
+      "estado": "pagada",
+      "notas": ""
+    },
+    {
+      "id": "sale_mxhkkdspcgrz1l",
+      "folio": "VTA-1044",
+      "fecha": "2026-10-05T23:11:00.000Z",
+      "clienteId": "cli_4",
+      "clienteNombre": "Grupo Terra · Arq. Diego Solís",
+      "items": [
+        {
+          "productoId": "prod_7",
+          "sku": "SLL-102",
+          "nombre": "Silla Toscana",
+          "precio": 2390,
+          "costo": 980,
+          "cantidad": 2
+        },
+        {
+          "productoId": "prod_16",
+          "sku": "BEN-101",
+          "nombre": "Banca de Entrada",
+          "precio": 3290,
+          "costo": 1500,
+          "cantidad": 2
+        }
+      ],
+      "bruto": 11360,
+      "descuento": 0,
+      "subtotal": 9793.1,
+      "iva": 1566.9,
+      "total": 11360,
+      "costo": 4960,
+      "metodo": "Transferencia",
+      "efectivoRecibido": 0,
+      "cambio": 0,
+      "estado": "pagada",
+      "notas": ""
+    },
+    {
+      "id": "sale_mxhkkdsptv2x2l",
+      "folio": "VTA-1045",
+      "fecha": "2026-10-07T20:54:00.000Z",
+      "clienteId": null,
+      "clienteNombre": "Público general",
+      "items": [
+        {
+          "productoId": "prod_8",
+          "sku": "SLL-103",
+          "nombre": "Silla Tapizada Nara",
+          "precio": 2990,
+          "costo": 1250,
+          "cantidad": 2
+        },
+        {
+          "productoId": "prod_2",
+          "sku": "SOF-102",
+          "nombre": "Sofá Cama Nórdico",
+          "precio": 18900,
+          "costo": 9400,
+          "cantidad": 2
+        }
+      ],
+      "bruto": 43780,
+      "descuento": 0,
+      "subtotal": 37741.38,
+      "iva": 6038.62,
+      "total": 43780,
+      "costo": 21300,
+      "metodo": "Efectivo",
+      "efectivoRecibido": 43800,
+      "cambio": 20,
+      "estado": "pagada",
+      "notas": ""
+    },
+    {
+      "id": "sale_mxhkkdsqvlk87k",
+      "folio": "VTA-1046",
+      "fecha": "2026-10-08T22:12:00.000Z",
+      "clienteId": "cli_1",
+      "clienteNombre": "Ana Lucía Herrera",
+      "items": [
+        {
+          "productoId": "prod_10",
+          "sku": "REC-102",
+          "nombre": "Cabecera Oslo Queen",
+          "precio": 7290,
+          "costo": 3400,
+          "cantidad": 1
+        },
+        {
+          "productoId": "prod_11",
+          "sku": "CLO-101",
+          "nombre": "Ropero 4 Puertas Alba",
+          "precio": 16900,
+          "costo": 8200,
+          "cantidad": 2
+        }
+      ],
+      "bruto": 41090,
+      "descuento": 0,
+      "subtotal": 35422.41,
+      "iva": 5667.59,
+      "total": 41090,
+      "costo": 19800,
+      "metodo": "Efectivo",
+      "efectivoRecibido": 41500,
+      "cambio": 410,
+      "estado": "pagada",
+      "notas": ""
+    },
+    {
+      "id": "sale_mxhkkdsqmfuxvs",
+      "folio": "VTA-1047",
+      "fecha": "2026-10-09T21:45:00.000Z",
+      "clienteId": null,
+      "clienteNombre": "Público general",
+      "items": [
+        {
+          "productoId": "prod_12",
+          "sku": "CLO-102",
+          "nombre": "Cómoda 6 Cajones",
+          "precio": 8790,
+          "costo": 4300,
+          "cantidad": 2
+        },
+        {
+          "productoId": "prod_2",
+          "sku": "SOF-102",
+          "nombre": "Sofá Cama Nórdico",
+          "precio": 18900,
+          "costo": 9400,
+          "cantidad": 1
+        }
+      ],
+      "bruto": 36480,
+      "descuento": 0,
+      "subtotal": 31448.28,
+      "iva": 5031.72,
+      "total": 36480,
+      "costo": 18000,
+      "metodo": "Tarjeta",
+      "efectivoRecibido": 0,
+      "cambio": 0,
+      "estado": "pagada",
+      "notas": ""
+    },
+    {
+      "id": "sale_mxhkkdsq8bu1v9",
+      "folio": "VTA-1048",
+      "fecha": "2026-10-11T14:23:00.000Z",
+      "clienteId": null,
+      "clienteNombre": "Público general",
+      "items": [
+        {
+          "productoId": "prod_3",
+          "sku": "SLL-101",
+          "nombre": "Sillón Oslo con Otomán",
+          "precio": 7490,
+          "costo": 3600,
+          "cantidad": 1
+        },
+        {
+          "productoId": "prod_5",
+          "sku": "COM-101",
+          "nombre": "Comedor Verona 6 Sillas",
+          "precio": 27900,
+          "costo": 13900,
+          "cantidad": 1
+        }
+      ],
+      "bruto": 35390,
+      "descuento": 0,
+      "subtotal": 30508.62,
+      "iva": 4881.38,
+      "total": 35390,
+      "costo": 17500,
+      "metodo": "Tarjeta",
+      "efectivoRecibido": 0,
+      "cambio": 0,
+      "estado": "pagada",
+      "notas": ""
+    },
+    {
+      "id": "sale_mxhkkdsqegc3tr",
+      "folio": "VTA-1049",
+      "fecha": "2026-10-12T20:50:00.000Z",
+      "clienteId": "cli_5",
+      "clienteNombre": "Mariana Beltrán",
+      "items": [
+        {
+          "productoId": "prod_9",
+          "sku": "REC-101",
+          "nombre": "Recámara Kyoto King",
+          "precio": 31900,
+          "costo": 15600,
+          "cantidad": 1
+        }
+      ],
+      "bruto": 31900,
+      "descuento": 0,
+      "subtotal": 27500,
+      "iva": 4400,
+      "total": 31900,
+      "costo": 15600,
+      "metodo": "Efectivo",
+      "efectivoRecibido": 31900,
+      "cambio": 0,
+      "estado": "pagada",
+      "notas": ""
+    },
+    {
+      "id": "sale_mxhkkdsqjraufn",
+      "folio": "VTA-1050",
+      "fecha": "2026-10-13T21:02:00.000Z",
+      "clienteId": "cli_3",
+      "clienteNombre": "Fernanda Ríos",
+      "items": [
+        {
+          "productoId": "prod_11",
+          "sku": "CLO-101",
+          "nombre": "Ropero 4 Puertas Alba",
+          "precio": 16900,
+          "costo": 8200,
+          "cantidad": 1
+        }
+      ],
+      "bruto": 16900,
+      "descuento": 0,
+      "subtotal": 14568.97,
+      "iva": 2331.03,
+      "total": 16900,
+      "costo": 8200,
+      "metodo": "Transferencia",
+      "efectivoRecibido": 0,
+      "cambio": 0,
+      "estado": "pagada",
+      "notas": ""
+    },
+    {
+      "id": "sale_mxhkkdsqp5h0lp",
+      "folio": "VTA-1051",
+      "fecha": "2026-10-14T18:37:00.000Z",
+      "clienteId": null,
+      "clienteNombre": "Público general",
+      "items": [
+        {
+          "productoId": "prod_13",
+          "sku": "ESC-101",
+          "nombre": "Escritorio Compacto Nord",
+          "precio": 5890,
+          "costo": 2800,
+          "cantidad": 1
+        }
+      ],
+      "bruto": 5890,
+      "descuento": 294.5,
+      "subtotal": 4823.71,
+      "iva": 771.79,
+      "total": 5595.5,
+      "costo": 2800,
+      "metodo": "Efectivo",
+      "efectivoRecibido": 5600,
+      "cambio": 4.5,
+      "estado": "pagada",
+      "notas": ""
+    },
+    {
+      "id": "sale_mxhkkdsq86sd7u",
+      "folio": "VTA-1052",
+      "fecha": "2026-10-16T23:12:00.000Z",
+      "clienteId": "cli_5",
+      "clienteNombre": "Mariana Beltrán",
+      "items": [
+        {
+          "productoId": "prod_1",
+          "sku": "SOF-101",
+          "nombre": "Sofá Modular Aria",
+          "precio": 17900,
+          "costo": 8900,
+          "cantidad": 1
+        }
+      ],
+      "bruto": 17900,
+      "descuento": 0,
+      "subtotal": 15431.03,
+      "iva": 2468.97,
+      "total": 17900,
+      "costo": 8900,
+      "metodo": "Efectivo",
+      "efectivoRecibido": 18000,
+      "cambio": 100,
+      "estado": "pagada",
+      "notas": ""
+    },
+    {
+      "id": "sale_mxhkkdsqyfsoi9",
+      "folio": "VTA-1053",
+      "fecha": "2026-10-17T16:51:00.000Z",
+      "clienteId": "cli_5",
+      "clienteNombre": "Mariana Beltrán",
+      "items": [
+        {
+          "productoId": "prod_10",
+          "sku": "REC-102",
+          "nombre": "Cabecera Oslo Queen",
+          "precio": 7290,
+          "costo": 3400,
+          "cantidad": 2
+        },
+        {
+          "productoId": "prod_12",
+          "sku": "CLO-102",
+          "nombre": "Cómoda 6 Cajones",
+          "precio": 8790,
+          "costo": 4300,
+          "cantidad": 1
+        }
+      ],
+      "bruto": 23370,
+      "descuento": 0,
+      "subtotal": 20146.55,
+      "iva": 3223.45,
+      "total": 23370,
+      "costo": 11100,
+      "metodo": "Efectivo",
+      "efectivoRecibido": 23400,
+      "cambio": 30,
+      "estado": "pagada",
+      "notas": ""
+    },
+    {
+      "id": "sale_mxhkkdsqtv7p74",
+      "folio": "VTA-1054",
+      "fecha": "2026-10-18T14:34:00.000Z",
+      "clienteId": "cli_5",
+      "clienteNombre": "Mariana Beltrán",
+      "items": [
+        {
+          "productoId": "prod_13",
+          "sku": "ESC-101",
+          "nombre": "Escritorio Compacto Nord",
+          "precio": 5890,
+          "costo": 2800,
+          "cantidad": 2
+        },
+        {
+          "productoId": "prod_5",
+          "sku": "COM-101",
+          "nombre": "Comedor Verona 6 Sillas",
+          "precio": 27900,
+          "costo": 13900,
+          "cantidad": 2
+        }
+      ],
+      "bruto": 67580,
+      "descuento": 6758,
+      "subtotal": 52432.76,
+      "iva": 8389.24,
+      "total": 60822,
+      "costo": 33400,
+      "metodo": "Efectivo",
+      "efectivoRecibido": 60900,
+      "cambio": 78,
+      "estado": "pagada",
+      "notas": ""
+    },
+    {
+      "id": "sale_mxhkkdsqv7i0vh",
+      "folio": "VTA-1055",
+      "fecha": "2026-10-19T15:01:00.000Z",
+      "clienteId": "cli_5",
+      "clienteNombre": "Mariana Beltrán",
+      "items": [
+        {
+          "productoId": "prod_2",
+          "sku": "SOF-102",
+          "nombre": "Sofá Cama Nórdico",
+          "precio": 18900,
+          "costo": 9400,
+          "cantidad": 1
+        }
+      ],
+      "bruto": 18900,
+      "descuento": 0,
+      "subtotal": 16293.1,
+      "iva": 2606.9,
+      "total": 18900,
+      "costo": 9400,
+      "metodo": "Efectivo",
+      "efectivoRecibido": 19000,
+      "cambio": 100,
+      "estado": "pagada",
+      "notas": ""
+    },
+    {
+      "id": "sale_mxhkkdsqone4w5",
+      "folio": "VTA-1056",
+      "fecha": "2026-10-21T23:29:00.000Z",
+      "clienteId": "cli_6",
+      "clienteNombre": "Roberto Aguilar",
+      "items": [
+        {
+          "productoId": "prod_3",
+          "sku": "SLL-101",
+          "nombre": "Sillón Oslo con Otomán",
+          "precio": 7490,
+          "costo": 3600,
+          "cantidad": 1
+        },
+        {
+          "productoId": "prod_15",
+          "sku": "MES-102",
+          "nombre": "Mesa de Noche Duo",
+          "precio": 1990,
+          "costo": 890,
+          "cantidad": 1
+        }
+      ],
+      "bruto": 9480,
+      "descuento": 0,
+      "subtotal": 8172.41,
+      "iva": 1307.59,
+      "total": 9480,
+      "costo": 4490,
+      "metodo": "Efectivo",
+      "efectivoRecibido": 9500,
+      "cambio": 20,
+      "estado": "pagada",
+      "notas": ""
+    },
+    {
+      "id": "sale_mxhkkdsqm0bq4v",
+      "folio": "VTA-1057",
+      "fecha": "2026-10-22T17:46:00.000Z",
+      "clienteId": "cli_1",
+      "clienteNombre": "Ana Lucía Herrera",
+      "items": [
+        {
+          "productoId": "prod_8",
+          "sku": "SLL-103",
+          "nombre": "Silla Tapizada Nara",
+          "precio": 2990,
+          "costo": 1250,
+          "cantidad": 2
+        }
+      ],
+      "bruto": 5980,
+      "descuento": 299,
+      "subtotal": 4897.41,
+      "iva": 783.59,
+      "total": 5681,
+      "costo": 2500,
+      "metodo": "Tarjeta",
+      "efectivoRecibido": 0,
+      "cambio": 0,
+      "estado": "pagada",
+      "notas": ""
+    },
+    {
+      "id": "sale_mxhkkdsqw4ju1w",
+      "folio": "VTA-1058",
+      "fecha": "2026-10-23T19:21:00.000Z",
+      "clienteId": "cli_3",
+      "clienteNombre": "Fernanda Ríos",
+      "items": [
+        {
+          "productoId": "prod_13",
+          "sku": "ESC-101",
+          "nombre": "Escritorio Compacto Nord",
+          "precio": 5890,
+          "costo": 2800,
+          "cantidad": 1
+        },
+        {
+          "productoId": "prod_14",
+          "sku": "LIB-101",
+          "nombre": "Librero Escalera",
+          "precio": 4590,
+          "costo": 2100,
+          "cantidad": 1
+        }
+      ],
+      "bruto": 10480,
+      "descuento": 524,
+      "subtotal": 8582.76,
+      "iva": 1373.24,
+      "total": 9956,
+      "costo": 4900,
+      "metodo": "Tarjeta",
+      "efectivoRecibido": 0,
+      "cambio": 0,
+      "estado": "pagada",
+      "notas": ""
+    },
+    {
+      "id": "sale_mxhkkdsqzg5cz3",
+      "folio": "VTA-1059",
+      "fecha": "2026-10-24T17:48:00.000Z",
+      "clienteId": "cli_3",
+      "clienteNombre": "Fernanda Ríos",
+      "items": [
+        {
+          "productoId": "prod_9",
+          "sku": "REC-101",
+          "nombre": "Recámara Kyoto King",
+          "precio": 31900,
+          "costo": 15600,
+          "cantidad": 2
+        }
+      ],
+      "bruto": 63800,
+      "descuento": 3190,
+      "subtotal": 52250,
+      "iva": 8360,
+      "total": 60610,
+      "costo": 31200,
+      "metodo": "Tarjeta",
+      "efectivoRecibido": 0,
+      "cambio": 0,
+      "estado": "pagada",
+      "notas": ""
+    },
+    {
+      "id": "sale_mxhkkdsqeamjaz",
+      "folio": "VTA-1060",
+      "fecha": "2026-10-26T23:27:00.000Z",
+      "clienteId": "cli_5",
+      "clienteNombre": "Mariana Beltrán",
+      "items": [
+        {
+          "productoId": "prod_5",
+          "sku": "COM-101",
+          "nombre": "Comedor Verona 6 Sillas",
+          "precio": 27900,
+          "costo": 13900,
+          "cantidad": 2
+        },
+        {
+          "productoId": "prod_15",
+          "sku": "MES-102",
+          "nombre": "Mesa de Noche Duo",
+          "precio": 1990,
+          "costo": 890,
+          "cantidad": 1
+        }
+      ],
+      "bruto": 57790,
+      "descuento": 0,
+      "subtotal": 49818.97,
+      "iva": 7971.03,
+      "total": 57790,
+      "costo": 28690,
+      "metodo": "Transferencia",
+      "efectivoRecibido": 0,
+      "cambio": 0,
+      "estado": "pagada",
+      "notas": ""
+    },
+    {
+      "id": "sale_mxhkkdsq1ooavz",
+      "folio": "VTA-1061",
+      "fecha": "2026-10-27T22:22:00.000Z",
+      "clienteId": "cli_5",
+      "clienteNombre": "Mariana Beltrán",
+      "items": [
+        {
+          "productoId": "prod_12",
+          "sku": "CLO-102",
+          "nombre": "Cómoda 6 Cajones",
+          "precio": 8790,
+          "costo": 4300,
+          "cantidad": 1
+        },
+        {
+          "productoId": "prod_8",
+          "sku": "SLL-103",
+          "nombre": "Silla Tapizada Nara",
+          "precio": 2990,
+          "costo": 1250,
+          "cantidad": 4
+        }
+      ],
+      "bruto": 20750,
+      "descuento": 2075,
+      "subtotal": 16099.14,
+      "iva": 2575.86,
+      "total": 18675,
+      "costo": 9300,
+      "metodo": "Tarjeta",
+      "efectivoRecibido": 0,
+      "cambio": 0,
+      "estado": "pagada",
+      "notas": ""
+    },
+    {
+      "id": "sale_mxhkkdsq0j2cyl",
+      "folio": "VTA-1062",
+      "fecha": "2026-10-28T14:53:00.000Z",
+      "clienteId": "cli_3",
+      "clienteNombre": "Fernanda Ríos",
+      "items": [
+        {
+          "productoId": "prod_3",
+          "sku": "SLL-101",
+          "nombre": "Sillón Oslo con Otomán",
+          "precio": 7490,
+          "costo": 3600,
+          "cantidad": 1
+        },
+        {
+          "productoId": "prod_12",
+          "sku": "CLO-102",
+          "nombre": "Cómoda 6 Cajones",
+          "precio": 8790,
+          "costo": 4300,
+          "cantidad": 1
+        }
+      ],
+      "bruto": 16280,
+      "descuento": 0,
+      "subtotal": 14034.48,
+      "iva": 2245.52,
+      "total": 16280,
+      "costo": 7900,
+      "metodo": "MSI 3 meses",
+      "efectivoRecibido": 0,
+      "cambio": 0,
+      "estado": "pagada",
+      "notas": ""
+    },
+    {
+      "id": "sale_mxhkkdsqnngqid",
+      "folio": "VTA-1063",
+      "fecha": "2026-10-29T17:30:00.000Z",
+      "clienteId": null,
+      "clienteNombre": "Público general",
+      "items": [
+        {
+          "productoId": "prod_12",
+          "sku": "CLO-102",
+          "nombre": "Cómoda 6 Cajones",
+          "precio": 8790,
+          "costo": 4300,
+          "cantidad": 1
+        },
+        {
+          "productoId": "prod_9",
+          "sku": "REC-101",
+          "nombre": "Recámara Kyoto King",
+          "precio": 31900,
+          "costo": 15600,
+          "cantidad": 2
+        }
+      ],
+      "bruto": 72590,
+      "descuento": 0,
+      "subtotal": 62577.59,
+      "iva": 10012.41,
+      "total": 72590,
+      "costo": 35500,
+      "metodo": "Efectivo",
+      "efectivoRecibido": 73000,
+      "cambio": 410,
+      "estado": "pagada",
+      "notas": ""
+    },
+    {
+      "id": "sale_mxhkkdsqc5uoox",
+      "folio": "VTA-1064",
+      "fecha": "2026-10-31T14:55:00.000Z",
+      "clienteId": "cli_1",
+      "clienteNombre": "Ana Lucía Herrera",
+      "items": [
+        {
+          "productoId": "prod_4",
+          "sku": "MES-101",
+          "nombre": "Mesa de Centro Roble",
+          "precio": 4290,
+          "costo": 1900,
+          "cantidad": 1
+        }
+      ],
+      "bruto": 4290,
+      "descuento": 214.5,
+      "subtotal": 3513.36,
+      "iva": 562.14,
+      "total": 4075.5,
+      "costo": 1900,
+      "metodo": "Efectivo",
+      "efectivoRecibido": 4100,
+      "cambio": 24.5,
+      "estado": "pagada",
+      "notas": ""
+    },
+    {
+      "id": "sale_mxhkkdsquru586",
+      "folio": "VTA-1065",
+      "fecha": "2026-11-01T18:01:00.000Z",
+      "clienteId": "cli_4",
+      "clienteNombre": "Grupo Terra · Arq. Diego Solís",
+      "items": [
+        {
+          "productoId": "prod_16",
+          "sku": "BEN-101",
+          "nombre": "Banca de Entrada",
+          "precio": 3290,
+          "costo": 1500,
+          "cantidad": 2
+        }
+      ],
+      "bruto": 6580,
+      "descuento": 0,
+      "subtotal": 5672.41,
+      "iva": 907.59,
+      "total": 6580,
+      "costo": 3000,
+      "metodo": "MSI 3 meses",
+      "efectivoRecibido": 0,
+      "cambio": 0,
+      "estado": "pagada",
+      "notas": ""
+    },
+    {
+      "id": "sale_mxhkkdsqupjkzg",
+      "folio": "VTA-1066",
+      "fecha": "2026-11-02T17:50:00.000Z",
+      "clienteId": "cli_6",
+      "clienteNombre": "Roberto Aguilar",
+      "items": [
+        {
+          "productoId": "prod_13",
+          "sku": "ESC-101",
+          "nombre": "Escritorio Compacto Nord",
+          "precio": 5890,
+          "costo": 2800,
+          "cantidad": 1
+        }
+      ],
+      "bruto": 5890,
+      "descuento": 0,
+      "subtotal": 5077.59,
+      "iva": 812.41,
+      "total": 5890,
+      "costo": 2800,
+      "metodo": "Efectivo",
+      "efectivoRecibido": 5900,
+      "cambio": 10,
+      "estado": "pagada",
+      "notas": ""
+    },
+    {
+      "id": "sale_mxhkkdsq3mwuh7",
+      "folio": "VTA-1067",
+      "fecha": "2026-11-04T16:00:00.000Z",
+      "clienteId": null,
+      "clienteNombre": "Público general",
+      "items": [
+        {
+          "productoId": "prod_11",
+          "sku": "CLO-101",
+          "nombre": "Ropero 4 Puertas Alba",
+          "precio": 16900,
+          "costo": 8200,
+          "cantidad": 1
+        }
+      ],
+      "bruto": 16900,
+      "descuento": 0,
+      "subtotal": 14568.97,
+      "iva": 2331.03,
+      "total": 16900,
+      "costo": 8200,
+      "metodo": "Tarjeta",
+      "efectivoRecibido": 0,
+      "cambio": 0,
+      "estado": "pagada",
+      "notas": ""
+    },
+    {
+      "id": "sale_mxhkkdsqcxou9s",
+      "folio": "VTA-1068",
+      "fecha": "2026-11-05T16:16:00.000Z",
+      "clienteId": null,
+      "clienteNombre": "Público general",
+      "items": [
+        {
+          "productoId": "prod_9",
+          "sku": "REC-101",
+          "nombre": "Recámara Kyoto King",
+          "precio": 31900,
+          "costo": 15600,
+          "cantidad": 2
+        },
+        {
+          "productoId": "prod_8",
+          "sku": "SLL-103",
+          "nombre": "Silla Tapizada Nara",
+          "precio": 2990,
+          "costo": 1250,
+          "cantidad": 4
+        },
+        {
+          "productoId": "prod_11",
+          "sku": "CLO-101",
+          "nombre": "Ropero 4 Puertas Alba",
+          "precio": 16900,
+          "costo": 8200,
+          "cantidad": 2
+        }
+      ],
+      "bruto": 109560,
+      "descuento": 0,
+      "subtotal": 94448.28,
+      "iva": 15111.72,
+      "total": 109560,
+      "costo": 52600,
+      "metodo": "MSI 3 meses",
+      "efectivoRecibido": 0,
+      "cambio": 0,
+      "estado": "pagada",
+      "notas": ""
+    },
+    {
+      "id": "sale_mxhkkdsqvi6lqo",
+      "folio": "VTA-1069",
+      "fecha": "2026-11-06T22:19:00.000Z",
+      "clienteId": "cli_5",
+      "clienteNombre": "Mariana Beltrán",
+      "items": [
+        {
+          "productoId": "prod_5",
+          "sku": "COM-101",
+          "nombre": "Comedor Verona 6 Sillas",
+          "precio": 27900,
+          "costo": 13900,
+          "cantidad": 1
+        }
+      ],
+      "bruto": 27900,
+      "descuento": 0,
+      "subtotal": 24051.72,
+      "iva": 3848.28,
+      "total": 27900,
+      "costo": 13900,
+      "metodo": "Efectivo",
+      "efectivoRecibido": 27900,
+      "cambio": 0,
+      "estado": "pagada",
+      "notas": ""
+    },
+    {
+      "id": "sale_mxhkkdsq01orjd",
+      "folio": "VTA-1070",
+      "fecha": "2026-11-07T23:13:00.000Z",
+      "clienteId": null,
+      "clienteNombre": "Público general",
+      "items": [
+        {
+          "productoId": "prod_4",
+          "sku": "MES-101",
+          "nombre": "Mesa de Centro Roble",
+          "precio": 4290,
+          "costo": 1900,
+          "cantidad": 2
+        }
+      ],
+      "bruto": 8580,
+      "descuento": 0,
+      "subtotal": 7396.55,
+      "iva": 1183.45,
+      "total": 8580,
+      "costo": 3800,
+      "metodo": "Efectivo",
+      "efectivoRecibido": 8600,
+      "cambio": 20,
+      "estado": "pagada",
+      "notas": ""
+    },
+    {
+      "id": "sale_mxhkkdsrh2vmv3",
+      "folio": "VTA-1071",
+      "fecha": "2026-11-09T20:16:00.000Z",
+      "clienteId": null,
+      "clienteNombre": "Público general",
+      "items": [
+        {
+          "productoId": "prod_1",
+          "sku": "SOF-101",
+          "nombre": "Sofá Modular Aria",
+          "precio": 17900,
+          "costo": 8900,
+          "cantidad": 1
+        },
+        {
+          "productoId": "prod_10",
+          "sku": "REC-102",
+          "nombre": "Cabecera Oslo Queen",
+          "precio": 7290,
+          "costo": 3400,
+          "cantidad": 1
+        }
+      ],
+      "bruto": 25190,
+      "descuento": 0,
+      "subtotal": 21715.52,
+      "iva": 3474.48,
+      "total": 25190,
+      "costo": 12300,
+      "metodo": "Efectivo",
+      "efectivoRecibido": 25200,
+      "cambio": 10,
+      "estado": "pagada",
+      "notas": ""
+    },
+    {
+      "id": "sale_mxhkkdsrqx382o",
+      "folio": "VTA-1072",
+      "fecha": "2026-11-10T19:33:00.000Z",
+      "clienteId": null,
+      "clienteNombre": "Público general",
+      "items": [
+        {
+          "productoId": "prod_11",
+          "sku": "CLO-101",
+          "nombre": "Ropero 4 Puertas Alba",
+          "precio": 16900,
+          "costo": 8200,
+          "cantidad": 1
+        }
+      ],
+      "bruto": 16900,
+      "descuento": 0,
+      "subtotal": 14568.97,
+      "iva": 2331.03,
+      "total": 16900,
+      "costo": 8200,
+      "metodo": "Efectivo",
+      "efectivoRecibido": 17000,
+      "cambio": 100,
+      "estado": "pagada",
+      "notas": ""
+    },
+    {
+      "id": "sale_mxhkkdsrneqrpe",
+      "folio": "VTA-1073",
+      "fecha": "2026-11-11T20:24:00.000Z",
+      "clienteId": null,
+      "clienteNombre": "Público general",
+      "items": [
+        {
+          "productoId": "prod_16",
+          "sku": "BEN-101",
+          "nombre": "Banca de Entrada",
+          "precio": 3290,
+          "costo": 1500,
+          "cantidad": 1
+        }
+      ],
+      "bruto": 3290,
+      "descuento": 0,
+      "subtotal": 2836.21,
+      "iva": 453.79,
+      "total": 3290,
+      "costo": 1500,
+      "metodo": "Tarjeta",
+      "efectivoRecibido": 0,
+      "cambio": 0,
+      "estado": "pagada",
+      "notas": ""
+    },
+    {
+      "id": "sale_mxhkkdsrkqz8oh",
+      "folio": "VTA-1074",
+      "fecha": "2026-11-12T14:23:00.000Z",
+      "clienteId": "cli_5",
+      "clienteNombre": "Mariana Beltrán",
+      "items": [
+        {
+          "productoId": "prod_6",
+          "sku": "COM-102",
+          "nombre": "Comedor Extensible Luma",
+          "precio": 33500,
+          "costo": 16800,
+          "cantidad": 2
+        },
+        {
+          "productoId": "prod_8",
+          "sku": "SLL-103",
+          "nombre": "Silla Tapizada Nara",
+          "precio": 2990,
+          "costo": 1250,
+          "cantidad": 3
+        }
+      ],
+      "bruto": 75970,
+      "descuento": 7597,
+      "subtotal": 58942.24,
+      "iva": 9430.76,
+      "total": 68373,
+      "costo": 37350,
+      "metodo": "Efectivo",
+      "efectivoRecibido": 68400,
+      "cambio": 27,
+      "estado": "pagada",
+      "notas": ""
+    },
+    {
+      "id": "sale_mxhkkdsr6ee18y",
+      "folio": "VTA-1075",
+      "fecha": "2026-11-13T15:07:00.000Z",
+      "clienteId": "cli_5",
+      "clienteNombre": "Mariana Beltrán",
+      "items": [
+        {
+          "productoId": "prod_16",
+          "sku": "BEN-101",
+          "nombre": "Banca de Entrada",
+          "precio": 3290,
+          "costo": 1500,
+          "cantidad": 1
+        },
+        {
+          "productoId": "prod_15",
+          "sku": "MES-102",
+          "nombre": "Mesa de Noche Duo",
+          "precio": 1990,
+          "costo": 890,
+          "cantidad": 1
+        }
+      ],
+      "bruto": 5280,
+      "descuento": 0,
+      "subtotal": 4551.72,
+      "iva": 728.28,
+      "total": 5280,
+      "costo": 2390,
+      "metodo": "Tarjeta",
+      "efectivoRecibido": 0,
+      "cambio": 0,
+      "estado": "pagada",
+      "notas": ""
+    },
+    {
+      "id": "sale_mxhkkdsrqtkbtg",
+      "folio": "VTA-1076",
+      "fecha": "2026-11-14T19:54:00.000Z",
+      "clienteId": null,
+      "clienteNombre": "Público general",
+      "items": [
+        {
+          "productoId": "prod_16",
+          "sku": "BEN-101",
+          "nombre": "Banca de Entrada",
+          "precio": 3290,
+          "costo": 1500,
+          "cantidad": 1
+        }
+      ],
+      "bruto": 3290,
+      "descuento": 0,
+      "subtotal": 2836.21,
+      "iva": 453.79,
+      "total": 3290,
+      "costo": 1500,
+      "metodo": "Tarjeta",
+      "efectivoRecibido": 0,
+      "cambio": 0,
+      "estado": "pagada",
+      "notas": ""
+    },
+    {
+      "id": "sale_mxhkkdsrbuehpa",
+      "folio": "VTA-1077",
+      "fecha": "2026-11-15T21:34:00.000Z",
+      "clienteId": null,
+      "clienteNombre": "Público general",
+      "items": [
+        {
+          "productoId": "prod_7",
+          "sku": "SLL-102",
+          "nombre": "Silla Toscana",
+          "precio": 2390,
+          "costo": 980,
+          "cantidad": 4
+        }
+      ],
+      "bruto": 9560,
+      "descuento": 0,
+      "subtotal": 8241.38,
+      "iva": 1318.62,
+      "total": 9560,
+      "costo": 3920,
+      "metodo": "Efectivo",
+      "efectivoRecibido": 9600,
+      "cambio": 40,
+      "estado": "pagada",
+      "notas": ""
+    },
+    {
+      "id": "sale_mxhkkdsryhs0de",
+      "folio": "VTA-1078",
+      "fecha": "2026-11-16T14:50:00.000Z",
+      "clienteId": "cli_5",
+      "clienteNombre": "Mariana Beltrán",
+      "items": [
+        {
+          "productoId": "prod_2",
+          "sku": "SOF-102",
+          "nombre": "Sofá Cama Nórdico",
+          "precio": 18900,
+          "costo": 9400,
+          "cantidad": 1
+        }
+      ],
+      "bruto": 18900,
+      "descuento": 0,
+      "subtotal": 16293.1,
+      "iva": 2606.9,
+      "total": 18900,
+      "costo": 9400,
+      "metodo": "Transferencia",
+      "efectivoRecibido": 0,
+      "cambio": 0,
+      "estado": "pagada",
+      "notas": ""
+    },
+    {
+      "id": "sale_mxhkkdsrstma6n",
+      "folio": "VTA-1079",
+      "fecha": "2026-11-17T20:37:00.000Z",
+      "clienteId": "cli_5",
+      "clienteNombre": "Mariana Beltrán",
+      "items": [
+        {
+          "productoId": "prod_10",
+          "sku": "REC-102",
+          "nombre": "Cabecera Oslo Queen",
+          "precio": 7290,
+          "costo": 3400,
+          "cantidad": 1
+        }
+      ],
+      "bruto": 7290,
+      "descuento": 729,
+      "subtotal": 5656.03,
+      "iva": 904.97,
+      "total": 6561,
+      "costo": 3400,
+      "metodo": "Tarjeta",
+      "efectivoRecibido": 0,
+      "cambio": 0,
+      "estado": "pagada",
+      "notas": ""
+    },
+    {
+      "id": "sale_mxhkkdsr1zm3o0",
+      "folio": "VTA-1080",
+      "fecha": "2026-11-18T18:41:00.000Z",
+      "clienteId": null,
+      "clienteNombre": "Público general",
+      "items": [
+        {
+          "productoId": "prod_11",
+          "sku": "CLO-101",
+          "nombre": "Ropero 4 Puertas Alba",
+          "precio": 16900,
+          "costo": 8200,
+          "cantidad": 1
+        },
+        {
+          "productoId": "prod_4",
+          "sku": "MES-101",
+          "nombre": "Mesa de Centro Roble",
+          "precio": 4290,
+          "costo": 1900,
+          "cantidad": 1
+        }
+      ],
+      "bruto": 21190,
+      "descuento": 2119,
+      "subtotal": 16440.52,
+      "iva": 2630.48,
+      "total": 19071,
+      "costo": 10100,
+      "metodo": "Tarjeta",
+      "efectivoRecibido": 0,
+      "cambio": 0,
+      "estado": "pagada",
+      "notas": ""
+    },
+    {
+      "id": "sale_mxhkkdsrctei3m",
+      "folio": "VTA-1081",
+      "fecha": "2026-11-19T16:36:00.000Z",
+      "clienteId": "cli_4",
+      "clienteNombre": "Grupo Terra · Arq. Diego Solís",
+      "items": [
+        {
+          "productoId": "prod_11",
+          "sku": "CLO-101",
+          "nombre": "Ropero 4 Puertas Alba",
+          "precio": 16900,
+          "costo": 8200,
+          "cantidad": 1
+        }
+      ],
+      "bruto": 16900,
+      "descuento": 0,
+      "subtotal": 14568.97,
+      "iva": 2331.03,
+      "total": 16900,
+      "costo": 8200,
+      "metodo": "Efectivo",
+      "efectivoRecibido": 17000,
+      "cambio": 100,
+      "estado": "pagada",
+      "notas": ""
+    },
+    {
+      "id": "sale_mxhkkdsrsrsogz",
+      "folio": "VTA-1082",
+      "fecha": "2026-11-20T21:18:00.000Z",
+      "clienteId": "cli_5",
+      "clienteNombre": "Mariana Beltrán",
+      "items": [
+        {
+          "productoId": "prod_2",
+          "sku": "SOF-102",
+          "nombre": "Sofá Cama Nórdico",
+          "precio": 18900,
+          "costo": 9400,
+          "cantidad": 1
+        },
+        {
+          "productoId": "prod_5",
+          "sku": "COM-101",
+          "nombre": "Comedor Verona 6 Sillas",
+          "precio": 27900,
+          "costo": 13900,
+          "cantidad": 2
+        }
+      ],
+      "bruto": 74700,
+      "descuento": 0,
+      "subtotal": 64396.55,
+      "iva": 10303.45,
+      "total": 74700,
+      "costo": 37200,
+      "metodo": "Tarjeta",
+      "efectivoRecibido": 0,
+      "cambio": 0,
+      "estado": "pagada",
+      "notas": ""
+    },
+    {
+      "id": "sale_mxhkkdsrcqmtgt",
+      "folio": "VTA-1083",
+      "fecha": "2026-11-21T19:01:00.000Z",
+      "clienteId": "cli_4",
+      "clienteNombre": "Grupo Terra · Arq. Diego Solís",
+      "items": [
+        {
+          "productoId": "prod_12",
+          "sku": "CLO-102",
+          "nombre": "Cómoda 6 Cajones",
+          "precio": 8790,
+          "costo": 4300,
+          "cantidad": 2
+        }
+      ],
+      "bruto": 17580,
+      "descuento": 0,
+      "subtotal": 15155.17,
+      "iva": 2424.83,
+      "total": 17580,
+      "costo": 8600,
+      "metodo": "Tarjeta",
+      "efectivoRecibido": 0,
+      "cambio": 0,
+      "estado": "pagada",
+      "notas": ""
+    },
+    {
+      "id": "sale_mxhkkdsrs5900k",
+      "folio": "VTA-1084",
+      "fecha": "2026-11-22T15:04:00.000Z",
+      "clienteId": "cli_4",
+      "clienteNombre": "Grupo Terra · Arq. Diego Solís",
+      "items": [
+        {
+          "productoId": "prod_8",
+          "sku": "SLL-103",
+          "nombre": "Silla Tapizada Nara",
+          "precio": 2990,
+          "costo": 1250,
+          "cantidad": 2
+        }
+      ],
+      "bruto": 5980,
+      "descuento": 598,
+      "subtotal": 4639.66,
+      "iva": 742.34,
+      "total": 5382,
+      "costo": 2500,
+      "metodo": "Efectivo",
+      "efectivoRecibido": 5400,
+      "cambio": 18,
+      "estado": "pagada",
+      "notas": ""
+    },
+    {
+      "id": "sale_mxhkkdsru7os5q",
+      "folio": "VTA-1085",
+      "fecha": "2026-11-23T21:41:00.000Z",
+      "clienteId": null,
+      "clienteNombre": "Público general",
+      "items": [
+        {
+          "productoId": "prod_6",
+          "sku": "COM-102",
+          "nombre": "Comedor Extensible Luma",
+          "precio": 33500,
+          "costo": 16800,
+          "cantidad": 1
+        },
+        {
+          "productoId": "prod_13",
+          "sku": "ESC-101",
+          "nombre": "Escritorio Compacto Nord",
+          "precio": 5890,
+          "costo": 2800,
+          "cantidad": 1
+        }
+      ],
+      "bruto": 39390,
+      "descuento": 3939,
+      "subtotal": 30561.21,
+      "iva": 4889.79,
+      "total": 35451,
+      "costo": 19600,
+      "metodo": "Tarjeta",
+      "efectivoRecibido": 0,
+      "cambio": 0,
+      "estado": "pagada",
+      "notas": ""
+    },
+    {
+      "id": "sale_mxhkkdsrnj79rw",
+      "folio": "VTA-1086",
+      "fecha": "2026-11-24T22:40:00.000Z",
+      "clienteId": "cli_1",
+      "clienteNombre": "Ana Lucía Herrera",
+      "items": [
+        {
+          "productoId": "prod_14",
+          "sku": "LIB-101",
+          "nombre": "Librero Escalera",
+          "precio": 4590,
+          "costo": 2100,
+          "cantidad": 2
+        },
+        {
+          "productoId": "prod_5",
+          "sku": "COM-101",
+          "nombre": "Comedor Verona 6 Sillas",
+          "precio": 27900,
+          "costo": 13900,
+          "cantidad": 1
+        }
+      ],
+      "bruto": 37080,
+      "descuento": 0,
+      "subtotal": 31965.52,
+      "iva": 5114.48,
+      "total": 37080,
+      "costo": 18100,
+      "metodo": "Efectivo",
+      "efectivoRecibido": 37500,
+      "cambio": 420,
+      "estado": "pagada",
+      "notas": ""
+    },
+    {
+      "id": "sale_mxhkkdsreznt26",
+      "folio": "VTA-1087",
+      "fecha": "2026-11-25T16:29:00.000Z",
+      "clienteId": "cli_2",
+      "clienteNombre": "Carlos Mendoza",
+      "items": [
+        {
+          "productoId": "prod_1",
+          "sku": "SOF-101",
+          "nombre": "Sofá Modular Aria",
+          "precio": 17900,
+          "costo": 8900,
+          "cantidad": 1
+        },
+        {
+          "productoId": "prod_14",
+          "sku": "LIB-101",
+          "nombre": "Librero Escalera",
+          "precio": 4590,
+          "costo": 2100,
+          "cantidad": 1
+        }
+      ],
+      "bruto": 22490,
+      "descuento": 0,
+      "subtotal": 19387.93,
+      "iva": 3102.07,
+      "total": 22490,
+      "costo": 11000,
+      "metodo": "MSI 3 meses",
+      "efectivoRecibido": 0,
+      "cambio": 0,
+      "estado": "pagada",
+      "notas": ""
+    },
+    {
+      "id": "sale_mxhkkdsrjienyj",
+      "folio": "VTA-1088",
+      "fecha": "2026-11-26T22:29:00.000Z",
+      "clienteId": "cli_4",
+      "clienteNombre": "Grupo Terra · Arq. Diego Solís",
+      "items": [
+        {
+          "productoId": "prod_1",
+          "sku": "SOF-101",
+          "nombre": "Sofá Modular Aria",
+          "precio": 17900,
+          "costo": 8900,
+          "cantidad": 1
+        }
+      ],
+      "bruto": 17900,
+      "descuento": 0,
+      "subtotal": 15431.03,
+      "iva": 2468.97,
+      "total": 17900,
+      "costo": 8900,
+      "metodo": "MSI 3 meses",
+      "efectivoRecibido": 0,
+      "cambio": 0,
+      "estado": "pagada",
+      "notas": ""
+    },
+    {
+      "id": "sale_mxhkkdsrrghfrt",
+      "folio": "VTA-1089",
+      "fecha": "2026-11-27T20:28:00.000Z",
+      "clienteId": null,
+      "clienteNombre": "Público general",
+      "items": [
+        {
+          "productoId": "prod_13",
+          "sku": "ESC-101",
+          "nombre": "Escritorio Compacto Nord",
+          "precio": 5890,
+          "costo": 2800,
+          "cantidad": 2
+        },
+        {
+          "productoId": "prod_15",
+          "sku": "MES-102",
+          "nombre": "Mesa de Noche Duo",
+          "precio": 1990,
+          "costo": 890,
+          "cantidad": 2
+        }
+      ],
+      "bruto": 15760,
+      "descuento": 0,
+      "subtotal": 13586.21,
+      "iva": 2173.79,
+      "total": 15760,
+      "costo": 7380,
+      "metodo": "Tarjeta",
+      "efectivoRecibido": 0,
+      "cambio": 0,
+      "estado": "pagada",
+      "notas": ""
+    },
+    {
+      "id": "sale_mxhkkdsro3fa1j",
+      "folio": "VTA-1090",
+      "fecha": "2026-11-28T20:36:00.000Z",
+      "clienteId": "cli_5",
+      "clienteNombre": "Mariana Beltrán",
+      "items": [
+        {
+          "productoId": "prod_12",
+          "sku": "CLO-102",
+          "nombre": "Cómoda 6 Cajones",
+          "precio": 8790,
+          "costo": 4300,
+          "cantidad": 1
+        }
+      ],
+      "bruto": 8790,
+      "descuento": 0,
+      "subtotal": 7577.59,
+      "iva": 1212.41,
+      "total": 8790,
+      "costo": 4300,
+      "metodo": "Efectivo",
+      "efectivoRecibido": 8800,
+      "cambio": 10,
+      "estado": "pagada",
+      "notas": ""
+    },
+    {
+      "id": "sale_mxhkkdsr2sm7gt",
+      "folio": "VTA-1091",
+      "fecha": "2026-11-29T16:52:00.000Z",
+      "clienteId": null,
+      "clienteNombre": "Público general",
+      "items": [
+        {
+          "productoId": "prod_4",
+          "sku": "MES-101",
+          "nombre": "Mesa de Centro Roble",
+          "precio": 4290,
+          "costo": 1900,
+          "cantidad": 1
+        },
+        {
+          "productoId": "prod_5",
+          "sku": "COM-101",
+          "nombre": "Comedor Verona 6 Sillas",
+          "precio": 27900,
+          "costo": 13900,
+          "cantidad": 2
+        }
+      ],
+      "bruto": 60090,
+      "descuento": 0,
+      "subtotal": 51801.72,
+      "iva": 8288.28,
+      "total": 60090,
+      "costo": 29700,
+      "metodo": "Tarjeta",
+      "efectivoRecibido": 0,
+      "cambio": 0,
+      "estado": "pagada",
+      "notas": ""
+    },
+    {
+      "id": "sale_mxhkkdsrb4bfdi",
+      "folio": "VTA-1092",
+      "fecha": "2026-11-30T18:18:00.000Z",
+      "clienteId": "cli_3",
+      "clienteNombre": "Fernanda Ríos",
+      "items": [
+        {
+          "productoId": "prod_10",
+          "sku": "REC-102",
+          "nombre": "Cabecera Oslo Queen",
+          "precio": 7290,
+          "costo": 3400,
+          "cantidad": 1
+        }
+      ],
+      "bruto": 7290,
+      "descuento": 0,
+      "subtotal": 6284.48,
+      "iva": 1005.52,
+      "total": 7290,
+      "costo": 3400,
+      "metodo": "Efectivo",
+      "efectivoRecibido": 7300,
+      "cambio": 10,
+      "estado": "pagada",
+      "notas": ""
+    },
+    {
+      "id": "sale_mxhkkdsrho5iqc",
+      "folio": "VTA-1093",
+      "fecha": "2026-12-01T14:38:00.000Z",
+      "clienteId": "cli_3",
+      "clienteNombre": "Fernanda Ríos",
+      "items": [
+        {
+          "productoId": "prod_8",
+          "sku": "SLL-103",
+          "nombre": "Silla Tapizada Nara",
+          "precio": 2990,
+          "costo": 1250,
+          "cantidad": 2
+        }
+      ],
+      "bruto": 5980,
+      "descuento": 0,
+      "subtotal": 5155.17,
+      "iva": 824.83,
+      "total": 5980,
+      "costo": 2500,
+      "metodo": "Tarjeta",
+      "efectivoRecibido": 0,
+      "cambio": 0,
+      "estado": "pagada",
+      "notas": ""
+    },
+    {
+      "id": "sale_mxhkkdsr0vesix",
+      "folio": "VTA-1094",
+      "fecha": "2026-12-02T14:38:00.000Z",
+      "clienteId": "cli_1",
+      "clienteNombre": "Ana Lucía Herrera",
+      "items": [
+        {
+          "productoId": "prod_5",
+          "sku": "COM-101",
+          "nombre": "Comedor Verona 6 Sillas",
+          "precio": 27900,
+          "costo": 13900,
+          "cantidad": 2
+        }
+      ],
+      "bruto": 55800,
+      "descuento": 0,
+      "subtotal": 48103.45,
+      "iva": 7696.55,
+      "total": 55800,
+      "costo": 27800,
+      "metodo": "Efectivo",
+      "efectivoRecibido": 55800,
+      "cambio": 0,
+      "estado": "pagada",
+      "notas": ""
+    },
+    {
+      "id": "sale_mxhkkdsrek1sun",
+      "folio": "VTA-1095",
+      "fecha": "2026-12-03T19:21:00.000Z",
+      "clienteId": null,
+      "clienteNombre": "Público general",
+      "items": [
+        {
+          "productoId": "prod_3",
+          "sku": "SLL-101",
+          "nombre": "Sillón Oslo con Otomán",
+          "precio": 7490,
+          "costo": 3600,
+          "cantidad": 1
+        },
+        {
+          "productoId": "prod_11",
+          "sku": "CLO-101",
+          "nombre": "Ropero 4 Puertas Alba",
+          "precio": 16900,
+          "costo": 8200,
+          "cantidad": 2
+        }
+      ],
+      "bruto": 41290,
+      "descuento": 0,
+      "subtotal": 35594.83,
+      "iva": 5695.17,
+      "total": 41290,
+      "costo": 20000,
+      "metodo": "Efectivo",
+      "efectivoRecibido": 41300,
+      "cambio": 10,
+      "estado": "pagada",
+      "notas": ""
+    },
+    {
+      "id": "sale_mxhkkdsr071s3l",
+      "folio": "VTA-1096",
+      "fecha": "2026-12-04T14:23:00.000Z",
+      "clienteId": "cli_1",
+      "clienteNombre": "Ana Lucía Herrera",
+      "items": [
+        {
+          "productoId": "prod_6",
+          "sku": "COM-102",
+          "nombre": "Comedor Extensible Luma",
+          "precio": 33500,
+          "costo": 16800,
+          "cantidad": 1
+        }
+      ],
+      "bruto": 33500,
+      "descuento": 0,
+      "subtotal": 28879.31,
+      "iva": 4620.69,
+      "total": 33500,
+      "costo": 16800,
+      "metodo": "Tarjeta",
+      "efectivoRecibido": 0,
+      "cambio": 0,
+      "estado": "pagada",
+      "notas": ""
+    },
+    {
+      "id": "sale_mxhkkdsrwsmz0t",
+      "folio": "VTA-1097",
+      "fecha": "2026-12-05T14:44:00.000Z",
+      "clienteId": null,
+      "clienteNombre": "Público general",
+      "items": [
+        {
+          "productoId": "prod_11",
+          "sku": "CLO-101",
+          "nombre": "Ropero 4 Puertas Alba",
+          "precio": 16900,
+          "costo": 8200,
+          "cantidad": 1
+        }
+      ],
+      "bruto": 16900,
+      "descuento": 0,
+      "subtotal": 14568.97,
+      "iva": 2331.03,
+      "total": 16900,
+      "costo": 8200,
+      "metodo": "Tarjeta",
+      "efectivoRecibido": 0,
+      "cambio": 0,
+      "estado": "pagada",
+      "notas": ""
+    },
+    {
+      "id": "sale_mxhkkdsrgk0qvg",
+      "folio": "VTA-1098",
+      "fecha": "2026-12-06T18:32:00.000Z",
+      "clienteId": "cli_2",
+      "clienteNombre": "Carlos Mendoza",
+      "items": [
+        {
+          "productoId": "prod_5",
+          "sku": "COM-101",
+          "nombre": "Comedor Verona 6 Sillas",
+          "precio": 27900,
+          "costo": 13900,
+          "cantidad": 1
+        }
+      ],
+      "bruto": 27900,
+      "descuento": 0,
+      "subtotal": 24051.72,
+      "iva": 3848.28,
+      "total": 27900,
+      "costo": 13900,
+      "metodo": "Efectivo",
+      "efectivoRecibido": 27900,
+      "cambio": 0,
+      "estado": "pagada",
+      "notas": ""
+    },
+    {
+      "id": "sale_mxhkkdssh1nn0i",
+      "folio": "VTA-1100",
+      "fecha": "2026-12-07T22:03:00.000Z",
+      "clienteId": "cli_2",
+      "clienteNombre": "Carlos Mendoza",
+      "items": [
+        {
+          "productoId": "prod_11",
+          "sku": "CLO-101",
+          "nombre": "Ropero 4 Puertas Alba",
+          "precio": 16900,
+          "costo": 8200,
+          "cantidad": 2
+        }
+      ],
+      "bruto": 33800,
+      "descuento": 0,
+      "subtotal": 29137.93,
+      "iva": 4662.07,
+      "total": 33800,
+      "costo": 16400,
+      "metodo": "Tarjeta",
+      "efectivoRecibido": 0,
+      "cambio": 0,
+      "estado": "pagada",
+      "notas": ""
+    },
+    {
+      "id": "sale_mxhkkdsr3lffld",
+      "folio": "VTA-1099",
+      "fecha": "2026-12-07T22:36:00.000Z",
+      "clienteId": "cli_2",
+      "clienteNombre": "Carlos Mendoza",
+      "items": [
+        {
+          "productoId": "prod_5",
+          "sku": "COM-101",
+          "nombre": "Comedor Verona 6 Sillas",
+          "precio": 27900,
+          "costo": 13900,
+          "cantidad": 1
+        }
+      ],
+      "bruto": 27900,
+      "descuento": 0,
+      "subtotal": 24051.72,
+      "iva": 3848.28,
+      "total": 27900,
+      "costo": 13900,
+      "metodo": "Transferencia",
+      "efectivoRecibido": 0,
+      "cambio": 0,
+      "estado": "pagada",
+      "notas": ""
+    },
+    {
+      "id": "sale_mxhkkdssmq30il",
+      "folio": "VTA-1101",
+      "fecha": "2026-12-08T21:12:00.000Z",
+      "clienteId": "cli_6",
+      "clienteNombre": "Roberto Aguilar",
+      "items": [
+        {
+          "productoId": "prod_13",
+          "sku": "ESC-101",
+          "nombre": "Escritorio Compacto Nord",
+          "precio": 5890,
+          "costo": 2800,
+          "cantidad": 1
+        },
+        {
+          "productoId": "prod_15",
+          "sku": "MES-102",
+          "nombre": "Mesa de Noche Duo",
+          "precio": 1990,
+          "costo": 890,
+          "cantidad": 1
+        }
+      ],
+      "bruto": 7880,
+      "descuento": 788,
+      "subtotal": 6113.79,
+      "iva": 978.21,
+      "total": 7092,
+      "costo": 3690,
+      "metodo": "Efectivo",
+      "efectivoRecibido": 7100,
+      "cambio": 8,
+      "estado": "pagada",
+      "notas": ""
+    },
+    {
+      "id": "sale_mxhkkdssuddqpe",
+      "folio": "VTA-1102",
+      "fecha": "2026-12-09T16:06:00.000Z",
+      "clienteId": "cli_2",
+      "clienteNombre": "Carlos Mendoza",
+      "items": [
+        {
+          "productoId": "prod_4",
+          "sku": "MES-101",
+          "nombre": "Mesa de Centro Roble",
+          "precio": 4290,
+          "costo": 1900,
+          "cantidad": 1
+        }
+      ],
+      "bruto": 4290,
+      "descuento": 0,
+      "subtotal": 3698.28,
+      "iva": 591.72,
+      "total": 4290,
+      "costo": 1900,
+      "metodo": "Transferencia",
+      "efectivoRecibido": 0,
+      "cambio": 0,
+      "estado": "pagada",
+      "notas": ""
+    },
+    {
+      "id": "sale_mxhkkdss7oqut3",
+      "folio": "VTA-1103",
+      "fecha": "2026-12-09T16:16:00.000Z",
+      "clienteId": null,
+      "clienteNombre": "Público general",
+      "items": [
+        {
+          "productoId": "prod_15",
+          "sku": "MES-102",
+          "nombre": "Mesa de Noche Duo",
+          "precio": 1990,
+          "costo": 890,
+          "cantidad": 1
+        },
+        {
+          "productoId": "prod_13",
+          "sku": "ESC-101",
+          "nombre": "Escritorio Compacto Nord",
+          "precio": 5890,
+          "costo": 2800,
+          "cantidad": 1
+        }
+      ],
+      "bruto": 7880,
+      "descuento": 0,
+      "subtotal": 6793.1,
+      "iva": 1086.9,
+      "total": 7880,
+      "costo": 3690,
+      "metodo": "Efectivo",
+      "efectivoRecibido": 7900,
+      "cambio": 20,
+      "estado": "pagada",
+      "notas": ""
+    },
+    {
+      "id": "sale_mxhkkdss1j114j",
+      "folio": "VTA-1105",
+      "fecha": "2026-12-10T11:24:55.509Z",
+      "clienteId": "cli_5",
+      "clienteNombre": "Mariana Beltrán",
+      "items": [
+        {
+          "productoId": "prod_15",
+          "sku": "MES-102",
+          "nombre": "Mesa de Noche Duo",
+          "precio": 1990,
+          "costo": 890,
+          "cantidad": 1
+        }
+      ],
+      "bruto": 1990,
+      "descuento": 0,
+      "subtotal": 1715.52,
+      "iva": 274.48,
+      "total": 1990,
+      "costo": 890,
+      "metodo": "Tarjeta",
+      "efectivoRecibido": 0,
+      "cambio": 0,
+      "estado": "pagada",
+      "notas": ""
+    },
+    {
+      "id": "sale_mxhkkdssnrl8mx",
+      "folio": "VTA-1104",
+      "fecha": "2026-12-10T12:29:55.509Z",
+      "clienteId": "cli_2",
+      "clienteNombre": "Carlos Mendoza",
+      "items": [
+        {
+          "productoId": "prod_12",
+          "sku": "CLO-102",
+          "nombre": "Cómoda 6 Cajones",
+          "precio": 8790,
+          "costo": 4300,
+          "cantidad": 1
+        },
+        {
+          "productoId": "prod_3",
+          "sku": "SLL-101",
+          "nombre": "Sillón Oslo con Otomán",
+          "precio": 7490,
+          "costo": 3600,
+          "cantidad": 1
+        }
+      ],
+      "bruto": 16280,
+      "descuento": 0,
+      "subtotal": 14034.48,
+      "iva": 2245.52,
+      "total": 16280,
+      "costo": 7900,
+      "metodo": "Efectivo",
+      "efectivoRecibido": 16500,
+      "cambio": 220,
+      "estado": "pagada",
+      "notas": ""
+    }
+  ],
+  "movimientos": [
+    {
+      "id": "mov_mxhkkdstf6a1rd",
+      "fecha": "2026-09-06T13:04:55.509Z",
+      "tipo": "entrada",
+      "productoId": "prod_1",
+      "cantidad": 15,
+      "motivo": "Inventario inicial",
+      "ref": "INV-0001"
+    },
+    {
+      "id": "mov_mxhkkdstnm53dd",
+      "fecha": "2026-09-06T13:04:55.509Z",
+      "tipo": "entrada",
+      "productoId": "prod_2",
+      "cantidad": 8,
+      "motivo": "Inventario inicial",
+      "ref": "INV-0001"
+    },
+    {
+      "id": "mov_mxhkkdstxca4pl",
+      "fecha": "2026-09-06T13:04:55.509Z",
+      "tipo": "entrada",
+      "productoId": "prod_3",
+      "cantidad": 11,
+      "motivo": "Inventario inicial",
+      "ref": "INV-0001"
+    },
+    {
+      "id": "mov_mxhkkdstr48z4a",
+      "fecha": "2026-09-06T13:04:55.509Z",
+      "tipo": "entrada",
+      "productoId": "prod_4",
+      "cantidad": 10,
+      "motivo": "Inventario inicial",
+      "ref": "INV-0001"
+    },
+    {
+      "id": "mov_mxhkkdst4mevv0",
+      "fecha": "2026-09-06T13:04:55.509Z",
+      "tipo": "entrada",
+      "productoId": "prod_5",
+      "cantidad": 18,
+      "motivo": "Inventario inicial",
+      "ref": "INV-0001"
+    },
+    {
+      "id": "mov_mxhkkdstfduah5",
+      "fecha": "2026-09-06T13:04:55.509Z",
+      "tipo": "entrada",
+      "productoId": "prod_6",
+      "cantidad": 6,
+      "motivo": "Inventario inicial",
+      "ref": "INV-0001"
+    },
+    {
+      "id": "mov_mxhkkdst2r4t6h",
+      "fecha": "2026-09-06T13:04:55.509Z",
+      "tipo": "entrada",
+      "productoId": "prod_7",
+      "cantidad": 28,
+      "motivo": "Inventario inicial",
+      "ref": "INV-0001"
+    },
+    {
+      "id": "mov_mxhkkdstdm79d5",
+      "fecha": "2026-09-06T13:04:55.509Z",
+      "tipo": "entrada",
+      "productoId": "prod_8",
+      "cantidad": 31,
+      "motivo": "Inventario inicial",
+      "ref": "INV-0001"
+    },
+    {
+      "id": "mov_mxhkkdstodzcqt",
+      "fecha": "2026-09-06T13:04:55.509Z",
+      "tipo": "entrada",
+      "productoId": "prod_9",
+      "cantidad": 8,
+      "motivo": "Inventario inicial",
+      "ref": "INV-0001"
+    },
+    {
+      "id": "mov_mxhkkdstxmypiz",
+      "fecha": "2026-09-06T13:04:55.509Z",
+      "tipo": "entrada",
+      "productoId": "prod_10",
+      "cantidad": 8,
+      "motivo": "Inventario inicial",
+      "ref": "INV-0001"
+    },
+    {
+      "id": "mov_mxhkkdstzgjgay",
+      "fecha": "2026-09-06T13:04:55.509Z",
+      "tipo": "entrada",
+      "productoId": "prod_11",
+      "cantidad": 18,
+      "motivo": "Inventario inicial",
+      "ref": "INV-0001"
+    },
+    {
+      "id": "mov_mxhkkdstxpzvj3",
+      "fecha": "2026-09-06T13:04:55.509Z",
+      "tipo": "entrada",
+      "productoId": "prod_12",
+      "cantidad": 11,
+      "motivo": "Inventario inicial",
+      "ref": "INV-0001"
+    },
+    {
+      "id": "mov_mxhkkdstnd2b5d",
+      "fecha": "2026-09-06T13:04:55.509Z",
+      "tipo": "entrada",
+      "productoId": "prod_13",
+      "cantidad": 17,
+      "motivo": "Inventario inicial",
+      "ref": "INV-0001"
+    },
+    {
+      "id": "mov_mxhkkdstv4uyb4",
+      "fecha": "2026-09-06T13:04:55.509Z",
+      "tipo": "entrada",
+      "productoId": "prod_14",
+      "cantidad": 1,
+      "motivo": "Inventario inicial",
+      "ref": "INV-0001"
+    },
+    {
+      "id": "mov_mxhkkdstogrr0k",
+      "fecha": "2026-09-06T13:04:55.509Z",
+      "tipo": "entrada",
+      "productoId": "prod_15",
+      "cantidad": 26,
+      "motivo": "Inventario inicial",
+      "ref": "INV-0001"
+    },
+    {
+      "id": "mov_mxhkkdst117hoj",
+      "fecha": "2026-09-06T13:04:55.509Z",
+      "tipo": "entrada",
+      "productoId": "prod_16",
+      "cantidad": 8,
+      "motivo": "Inventario inicial",
+      "ref": "INV-0001"
+    },
+    {
+      "id": "mov_mxhkkdsp2sjica",
+      "fecha": "2026-09-27T14:22:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_1",
+      "cantidad": -2,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1040"
+    },
+    {
+      "id": "mov_mxhkkdsptzy1ba",
+      "fecha": "2026-09-29T23:07:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_4",
+      "cantidad": -1,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1041"
+    },
+    {
+      "id": "mov_mxhkkdsp2ybkgp",
+      "fecha": "2026-10-01T17:51:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_1",
+      "cantidad": -2,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1042"
+    },
+    {
+      "id": "mov_mxhkkdspa2nu2t",
+      "fecha": "2026-10-01T17:51:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_6",
+      "cantidad": -1,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1042"
+    },
+    {
+      "id": "mov_mxhkkdspc9bac5",
+      "fecha": "2026-10-03T21:09:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_14",
+      "cantidad": -1,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1043"
+    },
+    {
+      "id": "mov_mxhkkdspunq9s2",
+      "fecha": "2026-10-05T23:11:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_7",
+      "cantidad": -2,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1044"
+    },
+    {
+      "id": "mov_mxhkkdsps269c6",
+      "fecha": "2026-10-05T23:11:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_16",
+      "cantidad": -2,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1044"
+    },
+    {
+      "id": "mov_mxhkkdsptoul86",
+      "fecha": "2026-10-07T20:54:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_8",
+      "cantidad": -2,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1045"
+    },
+    {
+      "id": "mov_mxhkkdspzsuku7",
+      "fecha": "2026-10-07T20:54:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_2",
+      "cantidad": -2,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1045"
+    },
+    {
+      "id": "mov_mxhkkdspgp0dsb",
+      "fecha": "2026-10-08T22:12:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_10",
+      "cantidad": -1,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1046"
+    },
+    {
+      "id": "mov_mxhkkdspkpl5a9",
+      "fecha": "2026-10-08T22:12:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_11",
+      "cantidad": -2,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1046"
+    },
+    {
+      "id": "mov_mxhkkdsqfut667",
+      "fecha": "2026-10-09T21:45:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_12",
+      "cantidad": -2,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1047"
+    },
+    {
+      "id": "mov_mxhkkdsqvmaqkj",
+      "fecha": "2026-10-09T21:45:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_2",
+      "cantidad": -1,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1047"
+    },
+    {
+      "id": "mov_mxhkkdsqhh3nz8",
+      "fecha": "2026-10-11T14:23:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_3",
+      "cantidad": -1,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1048"
+    },
+    {
+      "id": "mov_mxhkkdsqp9nrje",
+      "fecha": "2026-10-11T14:23:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_5",
+      "cantidad": -1,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1048"
+    },
+    {
+      "id": "mov_mxhkkdsqg8is7i",
+      "fecha": "2026-10-12T20:50:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_9",
+      "cantidad": -1,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1049"
+    },
+    {
+      "id": "mov_mxhkkdsqfdggaq",
+      "fecha": "2026-10-13T21:02:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_11",
+      "cantidad": -1,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1050"
+    },
+    {
+      "id": "mov_mxhkkdsq0hmtcp",
+      "fecha": "2026-10-14T18:37:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_13",
+      "cantidad": -1,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1051"
+    },
+    {
+      "id": "mov_mxhkkdsq48zmrl",
+      "fecha": "2026-10-16T23:12:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_1",
+      "cantidad": -1,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1052"
+    },
+    {
+      "id": "mov_mxhkkdsqfux3zu",
+      "fecha": "2026-10-17T16:51:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_10",
+      "cantidad": -2,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1053"
+    },
+    {
+      "id": "mov_mxhkkdsqsjezpc",
+      "fecha": "2026-10-17T16:51:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_12",
+      "cantidad": -1,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1053"
+    },
+    {
+      "id": "mov_mxhkkdsqbtakjo",
+      "fecha": "2026-10-18T14:34:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_13",
+      "cantidad": -2,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1054"
+    },
+    {
+      "id": "mov_mxhkkdsq4sjtbo",
+      "fecha": "2026-10-18T14:34:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_5",
+      "cantidad": -2,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1054"
+    },
+    {
+      "id": "mov_mxhkkdsq2juunc",
+      "fecha": "2026-10-19T15:01:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_2",
+      "cantidad": -1,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1055"
+    },
+    {
+      "id": "mov_mxhkkdsqvphcdf",
+      "fecha": "2026-10-21T23:29:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_3",
+      "cantidad": -1,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1056"
+    },
+    {
+      "id": "mov_mxhkkdsqltvhv7",
+      "fecha": "2026-10-21T23:29:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_15",
+      "cantidad": -1,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1056"
+    },
+    {
+      "id": "mov_mxhkkdsqwyuq13",
+      "fecha": "2026-10-22T17:46:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_8",
+      "cantidad": -2,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1057"
+    },
+    {
+      "id": "mov_mxhkkdssvxs2zg",
+      "fecha": "2026-10-23T15:25:00.000Z",
+      "tipo": "entrada",
+      "productoId": "prod_10",
+      "cantidad": 3,
+      "motivo": "Compra a proveedor",
+      "ref": "FAC-8511"
+    },
+    {
+      "id": "mov_mxhkkdsq4ry27f",
+      "fecha": "2026-10-23T19:21:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_13",
+      "cantidad": -1,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1058"
+    },
+    {
+      "id": "mov_mxhkkdsqprlgp9",
+      "fecha": "2026-10-23T19:21:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_14",
+      "cantidad": -1,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1058"
+    },
+    {
+      "id": "mov_mxhkkdsqxf33qf",
+      "fecha": "2026-10-24T17:48:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_9",
+      "cantidad": -2,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1059"
+    },
+    {
+      "id": "mov_mxhkkdsqzvwesk",
+      "fecha": "2026-10-26T23:27:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_5",
+      "cantidad": -2,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1060"
+    },
+    {
+      "id": "mov_mxhkkdsqu0yc10",
+      "fecha": "2026-10-26T23:27:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_15",
+      "cantidad": -1,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1060"
+    },
+    {
+      "id": "mov_mxhkkdsqhfqj51",
+      "fecha": "2026-10-27T22:22:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_12",
+      "cantidad": -1,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1061"
+    },
+    {
+      "id": "mov_mxhkkdsqjvfagz",
+      "fecha": "2026-10-27T22:22:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_8",
+      "cantidad": -4,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1061"
+    },
+    {
+      "id": "mov_mxhkkdsqlpiqlc",
+      "fecha": "2026-10-28T14:53:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_3",
+      "cantidad": -1,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1062"
+    },
+    {
+      "id": "mov_mxhkkdsqxphn3a",
+      "fecha": "2026-10-28T14:53:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_12",
+      "cantidad": -1,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1062"
+    },
+    {
+      "id": "mov_mxhkkdsqoejxgh",
+      "fecha": "2026-10-29T17:30:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_12",
+      "cantidad": -1,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1063"
+    },
+    {
+      "id": "mov_mxhkkdsqit6h34",
+      "fecha": "2026-10-29T17:30:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_9",
+      "cantidad": -2,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1063"
+    },
+    {
+      "id": "mov_mxhkkdsqn7l5b4",
+      "fecha": "2026-10-31T14:55:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_4",
+      "cantidad": -1,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1064"
+    },
+    {
+      "id": "mov_mxhkkdsq0uyfte",
+      "fecha": "2026-11-01T18:01:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_16",
+      "cantidad": -2,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1065"
+    },
+    {
+      "id": "mov_mxhkkdssp1xqje",
+      "fecha": "2026-11-02T15:25:00.000Z",
+      "tipo": "entrada",
+      "productoId": "prod_1",
+      "cantidad": 2,
+      "motivo": "Compra a proveedor",
+      "ref": "FAC-8620"
+    },
+    {
+      "id": "mov_mxhkkdsqwg3tp6",
+      "fecha": "2026-11-02T17:50:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_13",
+      "cantidad": -1,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1066"
+    },
+    {
+      "id": "mov_mxhkkdsqctalkg",
+      "fecha": "2026-11-04T16:00:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_11",
+      "cantidad": -1,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1067"
+    },
+    {
+      "id": "mov_mxhkkdsqwlhhuh",
+      "fecha": "2026-11-05T16:16:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_9",
+      "cantidad": -2,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1068"
+    },
+    {
+      "id": "mov_mxhkkdsqay0zp9",
+      "fecha": "2026-11-05T16:16:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_8",
+      "cantidad": -4,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1068"
+    },
+    {
+      "id": "mov_mxhkkdsqusm76n",
+      "fecha": "2026-11-05T16:16:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_11",
+      "cantidad": -2,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1068"
+    },
+    {
+      "id": "mov_mxhkkdsqwgae79",
+      "fecha": "2026-11-06T22:19:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_5",
+      "cantidad": -1,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1069"
+    },
+    {
+      "id": "mov_mxhkkdsspn0u2x",
+      "fecha": "2026-11-07T15:25:00.000Z",
+      "tipo": "entrada",
+      "productoId": "prod_4",
+      "cantidad": 6,
+      "motivo": "Compra a proveedor",
+      "ref": "FAC-8744"
+    },
+    {
+      "id": "mov_mxhkkdsqqczoik",
+      "fecha": "2026-11-07T23:13:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_4",
+      "cantidad": -2,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1070"
+    },
+    {
+      "id": "mov_mxhkkdsqtum0od",
+      "fecha": "2026-11-09T20:16:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_1",
+      "cantidad": -1,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1071"
+    },
+    {
+      "id": "mov_mxhkkdsqt1qe75",
+      "fecha": "2026-11-09T20:16:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_10",
+      "cantidad": -1,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1071"
+    },
+    {
+      "id": "mov_mxhkkdsrdvz6li",
+      "fecha": "2026-11-10T19:33:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_11",
+      "cantidad": -1,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1072"
+    },
+    {
+      "id": "mov_mxhkkdsr6j6j5t",
+      "fecha": "2026-11-11T20:24:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_16",
+      "cantidad": -1,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1073"
+    },
+    {
+      "id": "mov_mxhkkdsrt62jkn",
+      "fecha": "2026-11-12T14:23:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_6",
+      "cantidad": -2,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1074"
+    },
+    {
+      "id": "mov_mxhkkdsrmyffde",
+      "fecha": "2026-11-12T14:23:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_8",
+      "cantidad": -3,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1074"
+    },
+    {
+      "id": "mov_mxhkkdsr213rb2",
+      "fecha": "2026-11-13T15:07:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_16",
+      "cantidad": -1,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1075"
+    },
+    {
+      "id": "mov_mxhkkdsramgtmp",
+      "fecha": "2026-11-13T15:07:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_15",
+      "cantidad": -1,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1075"
+    },
+    {
+      "id": "mov_mxhkkdss1bg746",
+      "fecha": "2026-11-14T15:25:00.000Z",
+      "tipo": "entrada",
+      "productoId": "prod_14",
+      "cantidad": 4,
+      "motivo": "Compra a proveedor",
+      "ref": "FAC-8975"
+    },
+    {
+      "id": "mov_mxhkkdsrjt5r89",
+      "fecha": "2026-11-14T19:54:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_16",
+      "cantidad": -1,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1076"
+    },
+    {
+      "id": "mov_mxhkkdsrzgve01",
+      "fecha": "2026-11-15T21:34:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_7",
+      "cantidad": -4,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1077"
+    },
+    {
+      "id": "mov_mxhkkdsrj0g9bh",
+      "fecha": "2026-11-16T14:50:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_2",
+      "cantidad": -1,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1078"
+    },
+    {
+      "id": "mov_mxhkkdsrfp0rj4",
+      "fecha": "2026-11-17T20:37:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_10",
+      "cantidad": -1,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1079"
+    },
+    {
+      "id": "mov_mxhkkdsrb61auo",
+      "fecha": "2026-11-18T18:41:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_11",
+      "cantidad": -1,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1080"
+    },
+    {
+      "id": "mov_mxhkkdsrohvjar",
+      "fecha": "2026-11-18T18:41:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_4",
+      "cantidad": -1,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1080"
+    },
+    {
+      "id": "mov_mxhkkdsr2r7hye",
+      "fecha": "2026-11-19T16:36:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_11",
+      "cantidad": -1,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1081"
+    },
+    {
+      "id": "mov_mxhkkdssm8vjbf",
+      "fecha": "2026-11-20T15:25:00.000Z",
+      "tipo": "entrada",
+      "productoId": "prod_7",
+      "cantidad": 12,
+      "motivo": "Compra a proveedor",
+      "ref": "FAC-8841"
+    },
+    {
+      "id": "mov_mxhkkdsr0g48f2",
+      "fecha": "2026-11-20T21:18:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_2",
+      "cantidad": -1,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1082"
+    },
+    {
+      "id": "mov_mxhkkdsrue31r6",
+      "fecha": "2026-11-20T21:18:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_5",
+      "cantidad": -2,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1082"
+    },
+    {
+      "id": "mov_mxhkkdsrt12ssg",
+      "fecha": "2026-11-21T19:01:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_12",
+      "cantidad": -2,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1083"
+    },
+    {
+      "id": "mov_mxhkkdsr1fi4lw",
+      "fecha": "2026-11-22T15:04:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_8",
+      "cantidad": -2,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1084"
+    },
+    {
+      "id": "mov_mxhkkdsrlj6bd7",
+      "fecha": "2026-11-23T21:41:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_6",
+      "cantidad": -1,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1085"
+    },
+    {
+      "id": "mov_mxhkkdsr1hcq9d",
+      "fecha": "2026-11-23T21:41:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_13",
+      "cantidad": -1,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1085"
+    },
+    {
+      "id": "mov_mxhkkdsrfwkgh3",
+      "fecha": "2026-11-24T22:40:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_14",
+      "cantidad": -2,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1086"
+    },
+    {
+      "id": "mov_mxhkkdsr69z60x",
+      "fecha": "2026-11-24T22:40:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_5",
+      "cantidad": -1,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1086"
+    },
+    {
+      "id": "mov_mxhkkdsrco6iz6",
+      "fecha": "2026-11-25T16:29:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_1",
+      "cantidad": -1,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1087"
+    },
+    {
+      "id": "mov_mxhkkdsr697gr7",
+      "fecha": "2026-11-25T16:29:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_14",
+      "cantidad": -1,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1087"
+    },
+    {
+      "id": "mov_mxhkkdsrs144r3",
+      "fecha": "2026-11-26T22:29:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_1",
+      "cantidad": -1,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1088"
+    },
+    {
+      "id": "mov_mxhkkdsrp9jgp7",
+      "fecha": "2026-11-27T20:28:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_13",
+      "cantidad": -2,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1089"
+    },
+    {
+      "id": "mov_mxhkkdsr2mfmo5",
+      "fecha": "2026-11-27T20:28:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_15",
+      "cantidad": -2,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1089"
+    },
+    {
+      "id": "mov_mxhkkdsssrbef5",
+      "fecha": "2026-11-28T15:25:00.000Z",
+      "tipo": "entrada",
+      "productoId": "prod_8",
+      "cantidad": 8,
+      "motivo": "Compra a proveedor",
+      "ref": "FAC-9012"
+    },
+    {
+      "id": "mov_mxhkkdsrxesm7f",
+      "fecha": "2026-11-28T20:36:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_12",
+      "cantidad": -1,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1090"
+    },
+    {
+      "id": "mov_mxhkkdsrcms0l4",
+      "fecha": "2026-11-29T16:52:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_4",
+      "cantidad": -1,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1091"
+    },
+    {
+      "id": "mov_mxhkkdsrohu4cw",
+      "fecha": "2026-11-29T16:52:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_5",
+      "cantidad": -2,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1091"
+    },
+    {
+      "id": "mov_mxhkkdssg1cjtn",
+      "fecha": "2026-11-30T15:25:00.000Z",
+      "tipo": "entrada",
+      "productoId": "prod_6",
+      "cantidad": 1,
+      "motivo": "Compra a proveedor",
+      "ref": "FAC-9104"
+    },
+    {
+      "id": "mov_mxhkkdsr9yijnb",
+      "fecha": "2026-11-30T18:18:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_10",
+      "cantidad": -1,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1092"
+    },
+    {
+      "id": "mov_mxhkkdsr25pjzu",
+      "fecha": "2026-12-01T14:38:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_8",
+      "cantidad": -2,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1093"
+    },
+    {
+      "id": "mov_mxhkkdsrge0u24",
+      "fecha": "2026-12-02T14:38:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_5",
+      "cantidad": -2,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1094"
+    },
+    {
+      "id": "mov_mxhkkdsrw9zk10",
+      "fecha": "2026-12-03T19:21:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_3",
+      "cantidad": -1,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1095"
+    },
+    {
+      "id": "mov_mxhkkdsrnncfw8",
+      "fecha": "2026-12-03T19:21:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_11",
+      "cantidad": -2,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1095"
+    },
+    {
+      "id": "mov_mxhkkdsrm0kbdm",
+      "fecha": "2026-12-04T14:23:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_6",
+      "cantidad": -1,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1096"
+    },
+    {
+      "id": "mov_mxhkkdssqg0lry",
+      "fecha": "2026-12-04T15:25:00.000Z",
+      "tipo": "entrada",
+      "productoId": "prod_12",
+      "cantidad": 5,
+      "motivo": "Compra a proveedor",
+      "ref": "FAC-9188"
+    },
+    {
+      "id": "mov_mxhkkdsrnmzvyv",
+      "fecha": "2026-12-05T14:44:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_11",
+      "cantidad": -1,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1097"
+    },
+    {
+      "id": "mov_mxhkkdsrudkk0u",
+      "fecha": "2026-12-06T18:32:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_5",
+      "cantidad": -1,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1098"
+    },
+    {
+      "id": "mov_mxhkkdssg3ms9n",
+      "fecha": "2026-12-07T22:03:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_11",
+      "cantidad": -2,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1100"
+    },
+    {
+      "id": "mov_mxhkkdsrerfydo",
+      "fecha": "2026-12-07T22:36:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_5",
+      "cantidad": -1,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1099"
+    },
+    {
+      "id": "mov_mxhkkdssv0v7xa",
+      "fecha": "2026-12-08T21:12:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_13",
+      "cantidad": -1,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1101"
+    },
+    {
+      "id": "mov_mxhkkdsszlqaes",
+      "fecha": "2026-12-08T21:12:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_15",
+      "cantidad": -1,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1101"
+    },
+    {
+      "id": "mov_mxhkkdss2kaayi",
+      "fecha": "2026-12-09T16:06:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_4",
+      "cantidad": -1,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1102"
+    },
+    {
+      "id": "mov_mxhkkdss4rnvi4",
+      "fecha": "2026-12-09T16:16:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_15",
+      "cantidad": -1,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1103"
+    },
+    {
+      "id": "mov_mxhkkdssfu1p5q",
+      "fecha": "2026-12-09T16:16:00.000Z",
+      "tipo": "venta",
+      "productoId": "prod_13",
+      "cantidad": -1,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1103"
+    },
+    {
+      "id": "mov_mxhkkdsstgmz8f",
+      "fecha": "2026-12-10T11:24:55.509Z",
+      "tipo": "venta",
+      "productoId": "prod_15",
+      "cantidad": -1,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1105"
+    },
+    {
+      "id": "mov_mxhkkdssgjagld",
+      "fecha": "2026-12-10T12:29:55.509Z",
+      "tipo": "venta",
+      "productoId": "prod_12",
+      "cantidad": -1,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1104"
+    },
+    {
+      "id": "mov_mxhkkdss4kktg2",
+      "fecha": "2026-12-10T12:29:55.509Z",
+      "tipo": "venta",
+      "productoId": "prod_3",
+      "cantidad": -1,
+      "motivo": "Venta en mostrador",
+      "ref": "VTA-1104"
+    }
+  ]
+}

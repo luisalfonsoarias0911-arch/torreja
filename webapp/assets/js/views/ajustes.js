@@ -10,7 +10,7 @@
     var cfg = M.db.config;
     var db = M.db;
     var raw = '';
-    try { raw = localStorage.getItem(M.STORAGE_KEY) || ''; } catch (e) {}
+    try { raw = JSON.stringify(db); } catch (e) {}
     var bytes = new Blob([raw]).size;
     var sizeLabel = bytes > 1048576 ? (bytes / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(bytes / 1024)) + ' KB';
 
@@ -36,7 +36,7 @@
               '<label class="field"><span>RFC</span><input name="rfc" value="' + M.esc(cfg.rfc || '') + '"></label>' +
             '</form>' +
           '</div>' +
-          '<div class="card-foot"><span class="tiny muted">Se guarda en este navegador.</span>' +
+          '<div class="card-foot"><span class="tiny muted">Se guarda en PostgreSQL.</span>' +
             '<button class="btn btn-primary btn-sm" type="submit" form="cfg-tienda">' + M.icon('check', 15) + ' Guardar</button></div>' +
         '</section>' +
 
@@ -69,7 +69,7 @@
               '<div class="stat-line"><span class="muted">Ventas registradas</span><strong>' + M.num(db.ventas.length) + '</strong></div>' +
               '<div class="stat-line"><span class="muted">Clientes</span><strong>' + M.num(db.clientes.length) + '</strong></div>' +
               '<div class="stat-line"><span class="muted">Movimientos</span><strong>' + M.num(db.movimientos.length) + '</strong></div>' +
-              '<div class="stat-line"><span class="muted">Espacio utilizado</span><strong>' + sizeLabel + '</strong></div>' +
+              '<div class="stat-line"><span class="muted">Tamaño del estado</span><strong>' + sizeLabel + '</strong></div>' +
             '</div>' +
             '<div class="data-actions">' +
               '<button class="data-action" id="cfg-backup"><span class="da-ico">' + M.icon('download', 16) + '</span><span><strong>Descargar respaldo</strong><span>Archivo JSON con todos tus datos</span></span></button>' +
@@ -87,12 +87,13 @@
             '<div class="row" style="gap:13px;align-items:flex-start;margin-bottom:14px">' +
               '<div class="brand-mark" style="background:linear-gradient(150deg,#f3e7d8,#d9c3aa);color:#3a2414">R&amp;</div>' +
               '<div><div style="font-family:var(--serif);font-size:17px;font-weight:600;letter-spacing:-.02em">Roble &amp; Co.</div>' +
-              '<div class="small muted">Sistema de ventas e inventario · v1.0</div></div>' +
+              '<div class="small muted">Sistema de ventas e inventario · v2.0</div></div>' +
             '</div>' +
-            '<p class="small muted" style="line-height:1.65">Tus datos se guardan localmente en este navegador (localStorage). No se envía información a ningún servidor. Descarga un respaldo con frecuencia, sobre todo antes de limpiar los datos del navegador.</p>' +
+            '<p class="small muted" style="line-height:1.65">Los datos se guardan en PostgreSQL y se comparten entre la WebApp y la APK. El servidor valida el PIN y conserva una auditoría de los cambios. Descarga un respaldo con frecuencia.</p>' +
             '<div class="stat-line mt-16"><span class="muted">Creado</span><strong>' + M.fmtDate(db.meta && db.meta.creado ? db.meta.creado : new Date()) + '</strong></div>' +
             '<div class="stat-line"><span class="muted">Modo</span><strong>' + (db.meta && db.meta.demo ? 'Datos de ejemplo' : 'Datos propios') + '</strong></div>' +
-            '<div class="stat-line"><span class="muted">Almacenamiento</span><strong>Local · ' + sizeLabel + '</strong></div>' +
+            '<div class="stat-line"><span class="muted">Almacenamiento</span><strong>PostgreSQL · centralizado</strong></div>' +
+            '<div class="stat-line"><span class="muted">Servidor</span><strong style="font-size:10.5px;font-weight:500">' + M.esc(M.api.base()) + '</strong></div>' +
             '<div class="confirm-detail" style="background:var(--surface-2);color:var(--muted);margin-top:14px">' +
               'Consejo: usa <strong>Ctrl/Cmd + P</strong> desde un ticket para imprimirlo, y exporta reportes en CSV para abrirlos en Excel.' +
             '</div>' +
@@ -149,15 +150,16 @@
           danger: true
         }).then(function (ok) {
           if (!ok) return;
-          var res = M.importJSON(String(reader.result));
-          if (res.error) {
-            M.toast(res.error, 'error');
-            return;
-          }
-          M.toast('Respaldo importado correctamente.', 'success');
-          if (!M.refreshSession()) return;
-          M.syncBrand();
-          M.go('panel');
+          return M.importJSON(String(reader.result)).then(function (res) {
+            if (res.error) {
+              M.toast(res.error, 'error');
+              return;
+            }
+            M.toast('Respaldo importado correctamente.', 'success');
+            if (!M.refreshSession()) return;
+            M.syncBrand();
+            M.go('panel');
+          });
         });
       };
       reader.readAsText(f);
@@ -172,15 +174,18 @@
         danger: true
       }).then(function (ok) {
         if (!ok) return;
-        M.resetDemo();
-        M.invState = { q: '', cat: 'Todas', stock: 'todos', sort: 'nombre' };
-        M.cliState = { q: '', tipo: 'todos' };
-        M.movState = { q: '', tipo: 'todos' };
-        M.resetPOS();
-        M.toast('Datos de ejemplo restaurados.', 'success');
-        if (!M.refreshSession()) return;
-        M.syncBrand();
-        M.go('panel');
+        return M.resetDemo().then(function () {
+          M.invState = { q: '', cat: 'Todas', stock: 'todos', sort: 'nombre' };
+          M.cliState = { q: '', tipo: 'todos' };
+          M.movState = { q: '', tipo: 'todos' };
+          M.resetPOS();
+          M.toast('Datos de ejemplo restaurados.', 'success');
+          if (!M.refreshSession()) return;
+          M.syncBrand();
+          M.go('panel');
+        }).catch(function (err) {
+          M.toast('No se pudo restaurar: ' + err.message, 'error');
+        });
       });
     });
 
@@ -193,14 +198,17 @@
         danger: true
       }).then(function (ok) {
         if (!ok) return;
-        M.clearAll();
-        M.invState = { q: '', cat: 'Todas', stock: 'todos', sort: 'nombre' };
-        M.cliState = { q: '', tipo: 'todos' };
-        M.movState = { q: '', tipo: 'todos' };
-        M.resetPOS();
-        M.syncBrand();
-        M.toast('Sistema vacío. Ya puedes empezar a capturar.', 'success');
-        M.go('panel');
+        return M.clearAll().then(function () {
+          M.invState = { q: '', cat: 'Todas', stock: 'todos', sort: 'nombre' };
+          M.cliState = { q: '', tipo: 'todos' };
+          M.movState = { q: '', tipo: 'todos' };
+          M.resetPOS();
+          M.syncBrand();
+          M.toast('Sistema vacío. Ya puedes empezar a capturar.', 'success');
+          M.go('panel');
+        }).catch(function (err) {
+          M.toast('No se pudo borrar: ' + err.message, 'error');
+        });
       });
     });
   };

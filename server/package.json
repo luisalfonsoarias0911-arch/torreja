@@ -1,0 +1,23 @@
+{
+  "name": "robleco-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "API y backend PostgreSQL para Roble & Co.",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "db:setup": "node src/setup.js",
+    "db:seed": "node src/seed.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "pg": "^8.13.1"
+  }
+}

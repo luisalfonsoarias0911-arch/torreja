@@ -139,8 +139,10 @@
         var stockClass = out ? 'out' : low ? 'low' : '';
         var stockLabel = out ? 'Agotado' : low ? 'Quedan ' + p.stock : p.stock + ' disponibles';
         return '<button class="product-card' + (out ? ' disabled' : '') + '" data-add="' + p.id + '" style="--tone-bg:' + t.bg + ';--tone-ink:' + t.ink + '">' +
-          '<div class="product-art">' +
-            '<span class="art-letter">' + M.esc(M.initials(p.nombre)) + '</span>' +
+          '<div class="product-art' + (p.imagen ? ' has-img' : '') + '">' +
+            (p.imagen
+              ? '<img class="art-img" src="' + M.esc(M.api.assetUrl(p.imagen)) + '" alt="" loading="lazy">'
+              : '<span class="art-letter">' + M.esc(M.initials(p.nombre)) + '</span>') +
             '<span class="art-cat">' + M.esc(p.categoria) + '</span>' +
             '<span class="art-add">' + M.icon('plus', 13) + '</span>' +
             (enCarrito ? '<span class="in-cart-pill">' + enCarrito + '</span>' : '') +

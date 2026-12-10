@@ -13,6 +13,8 @@ import android.os.Looper;
 import android.print.PrintManager;
 import android.view.Window;
 import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -28,11 +30,13 @@ import java.util.HashMap;
 
 public class MainActivity extends Activity {
 
-    private static final String APP_HOST = "luisalfonsoarias0911-arch.github.io";
-    private static final String APP_PATH = "/torreja/webapp/";
-    private static final String APP_URL = "https://" + APP_HOST + APP_PATH;
+    private static final String APP_HOST = "192.168.0.115";
+    private static final int APP_PORT = 3000;
+    private static final String APP_PATH = "/";
+    private static final String APP_URL = "http://" + APP_HOST + ":" + APP_PORT + APP_PATH;
     private static final String FALLBACK_URL = APP_URL + "?offline=1";
     private static final long FALLBACK_TIMEOUT_MS = 6000L;
+    private static final int FILE_CHOOSER_REQUEST = 4001;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable fallbackRunnable = new Runnable() {
@@ -44,6 +48,7 @@ public class MainActivity extends Activity {
 
     private WebView webView;
     private WebView printView;
+    private ValueCallback<Uri[]> filePathCallback;
     private boolean offlineMode = false;
     private boolean fallbackNotified = false;
 
@@ -61,7 +66,7 @@ public class MainActivity extends Activity {
         settings.setDomStorageEnabled(true);
         settings.setDatabaseEnabled(true);
         settings.setAllowFileAccess(false);
-        settings.setAllowContentAccess(false);
+        settings.setAllowContentAccess(true);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
         settings.setMediaPlaybackRequiresUserGesture(false);
@@ -108,7 +113,7 @@ public class MainActivity extends Activity {
                 if (offlineMode && !fallbackNotified) {
                     fallbackNotified = true;
                     Toast.makeText(MainActivity.this,
-                            "Modo sin conexión: usando la copia local de la WebApp.",
+                            "Servidor local no disponible: mostrando la copia empaquetada sin datos compartidos.",
                             Toast.LENGTH_LONG).show();
                 }
             }
@@ -125,6 +130,29 @@ public class MainActivity extends Activity {
                                             WebResourceResponse errorResponse) {
                 if (request.isForMainFrame() && errorResponse.getStatusCode() >= 400) {
                     fallbackToLocal();
+                }
+            }
+        });
+
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback,
+                                             WebChromeClient.FileChooserParams params) {
+                if (filePathCallback != null) {
+                    filePathCallback.onReceiveValue(null);
+                }
+                filePathCallback = callback;
+                Intent intent = params.createIntent();
+                intent.addCategory(Intent.CATEGORY_OPENABLE);
+                try {
+                    startActivityForResult(intent, FILE_CHOOSER_REQUEST);
+                    return true;
+                } catch (ActivityNotFoundException e) {
+                    filePathCallback = null;
+                    Toast.makeText(MainActivity.this,
+                            "No hay una aplicación para elegir imágenes.",
+                            Toast.LENGTH_LONG).show();
+                    return false;
                 }
             }
         });
@@ -160,9 +188,6 @@ public class MainActivity extends Activity {
 
     private WebResourceResponse serveAppPath(String path) {
         if (path == null) return emptyResponse();
-        if (path.equals("/torreja/webapp")) {
-            path = "/torreja/webapp/";
-        }
         if (!path.startsWith(APP_PATH)) {
             return emptyResponse();
         }
@@ -236,6 +261,32 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode == FILE_CHOOSER_REQUEST) {
+            if (filePathCallback == null) {
+                super.onActivityResult(requestCode, resultCode, data);
+                return;
+            }
+            Uri[] results = null;
+            if (resultCode == Activity.RESULT_OK && data != null) {
+                if (data.getClipData() != null) {
+                    int count = data.getClipData().getItemCount();
+                    results = new Uri[count];
+                    for (int i = 0; i < count; i++) {
+                        results[i] = data.getClipData().getItemAt(i).getUri();
+                    }
+                } else if (data.getData() != null) {
+                    results = new Uri[]{data.getData()};
+                }
+            }
+            filePathCallback.onReceiveValue(results);
+            filePathCallback = null;
+            return;
+        }
+        super.onActivityResult(requestCode, resultCode, data);
+    }
+
+    @Override
     public void onBackPressed() {
         if (webView != null && webView.canGoBack()) {
             webView.goBack();
@@ -247,6 +298,10 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         handler.removeCallbacks(fallbackRunnable);
+        if (filePathCallback != null) {
+            filePathCallback.onReceiveValue(null);
+            filePathCallback = null;
+        }
         if (webView != null) {
             webView.destroy();
             webView = null;

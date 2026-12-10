@@ -1,14 +1,14 @@
 # Roble & Co. · Sistema de ventas e inventario
 
-Aplicación web local para una mueblería: punto de venta, control de inventario, clientes, proveedores, cuentas por pagar, movimientos, reportes y respaldos. Está hecha con HTML, CSS y JavaScript sin dependencias ni instalación.
+Aplicación web para una mueblería: punto de venta, control de inventario, clientes, proveedores, cuentas por pagar, movimientos, reportes y respaldos. Está hecha con HTML, CSS y JavaScript sin framework, y guarda la información en PostgreSQL mediante el backend de `server/`.
 
 ## Cómo abrirla
 
-1. Abre esta carpeta (`webapp`).
-2. Haz doble clic en `index.html`.
+1. Arranca PostgreSQL y el backend (consulta el README de la raíz del repositorio).
+2. Abre `http://127.0.0.1:3000/` en el navegador.
 3. Elige tu usuario, escribe tu PIN de 4 dígitos y entra.
 
-La app funciona directamente con `file://`, sin instalación ni compilación. También puedes servirla con cualquier servidor estático. No necesita internet; solo las tipografías se cargan de Google Fonts y, si no hay conexión, se usan las del sistema.
+La WebApp también puede servirse con un servidor estático, pero necesita la API encendida. Si abres `index.html` con doble clic, la configuración intenta conectar con `http://192.168.0.115:3000/api`; si el backend no está disponible verás un aviso de conexión.
 
 ## Acceso por roles
 
@@ -41,13 +41,14 @@ Cambia estos PIN y crea tus propios usuarios desde **Usuarios y roles** antes de
 
 ### Sobre la seguridad
 
-Los PIN se guardan en el almacenamiento local del navegador, en texto plano, igual que el resto de los datos. Este control de acceso sirve para separar responsabilidades dentro de un equipo y evitar cambios accidentales; **no es cifrado ni protección contra alguien con acceso físico al equipo o al navegador**. Para un uso con datos sensibles, protege el equipo con su propia cuenta de usuario y respaldos.
+Los PIN se guardan con hash bcrypt en PostgreSQL y las sesiones se validan contra la tabla `sesiones` en el backend. Los permisos también se comprueban al guardar, no solo al ocultar botones. Para uso real, cambia los PIN de demostración, protege el equipo servidor y limita el acceso a la red local. Consulta la sección 09 del informe para los riesgos y las recomendaciones.
 
 ## Qué incluye
 
 - **Panel**: ventas de hoy, ingresos de 30 días, ticket promedio, alertas de stock, gráfica de ingresos, últimas ventas e inventario por categoría.
 - **Punto de venta**: búsqueda y filtros por categoría, carrito, cantidades, descuento porcentual, cliente, formas de pago (efectivo, tarjeta, transferencia, MSI), cálculo de cambio, ticket imprimible y descuento automático de inventario.
 - **Inventario**: alta, edición y eliminación de productos, SKU único, costos, precios, márgenes, stock mínimo, entradas de mercancía, exportación a CSV y filtros por estado.
+- **Imágenes de producto:** el formulario de producto permite elegir una foto JPG, PNG o WebP. La imagen se optimiza a 1400 px, se sube al backend y se muestra en inventario, punto de venta, panel y reportes. El producto guarda la ruta `/uploads/...`.
 - **Clientes**: directorio, historial de compras, ticket promedio, total comprado y creación de una venta desde la ficha del cliente.
 - **Proveedores**: directorio, compras de contado o a crédito, entrada automática de stock, abonos, estado de cuenta, saldo pendiente y vencimientos por proveedor.
 - **Movimientos**: bitácora de entradas, ventas, ajustes y cancelaciones, con filtros y ajuste manual de stock.
@@ -57,22 +58,23 @@ Los PIN se guardan en el almacenamiento local del navegador, en texto plano, igu
 
 ## Dónde se guardan los datos
 
-Todo se guarda en el **almacenamiento local del navegador** (`localStorage`) bajo la clave `robleco_erp_v1`.
+Todo se guarda en **PostgreSQL** (base `robleco`) a través de la API del backend.
 
-- No se envía información a ningún servidor.
-- Los datos son de ese navegador y de ese equipo. Si usas otro navegador o borras los datos del sitio, no aparecerán.
-- Abrir el archivo desde otra ruta puede crear un almacenamiento distinto; conserva la carpeta en su lugar.
+- La WebApp y la APK comparten el mismo estado: los cambios se ven al recargar la otra pantalla.
+- El estado operativo vive en `estado_app` y se refleja en tablas relacionales para reportes SQL.
+- Las imágenes se guardan como archivos en `server/uploads`; la base solo conserva la ruta.
+- El token de sesión se guarda en `sessionStorage` y se pierde al cerrar la pestaña.
 
 ### Respaldo
 
 En **Ajustes → Respaldo y datos**:
 
-- **Descargar respaldo**: genera un archivo `.json` con productos, ventas, clientes, proveedores, compras, abonos, movimientos y configuración.
+- **Descargar respaldo**: genera un archivo `.json` con productos, ventas, clientes, proveedores, compras, abonos, movimientos y configuración (no incluye los archivos de imagen).
 - **Importar respaldo**: reemplaza los datos actuales por los del archivo.
 - **Restaurar datos de ejemplo**: vuelve al catálogo y las ventas de demostración.
 - **Borrar todos los datos**: deja el sistema vacío para empezar de cero.
 
-Descarga un respaldo con frecuencia y antes de limpiar el navegador.
+Descarga un respaldo con frecuencia y conserva también la carpeta `server/uploads` para no perder las fotos.
 
 ## Consejos de uso
 
@@ -93,8 +95,10 @@ README.md
 assets/
   css/styles.css
   js/
+    config.js       URL de la API para web y APK
+    api.js          Cliente HTTP, token y subida de imágenes
     utils.js        Utilidades, formato, modales, toasts y tickets
-    db.js           Datos demo, almacenamiento y reglas de negocio
+    db.js           Modelo, reglas de negocio y persistencia
     charts.js       Gráficas SVG (área, barras, dona)
     app.js          Navegación, shell y arranque
     views/
@@ -108,6 +112,8 @@ assets/
       ajustes.js
       usuarios.js     Usuarios, PIN y matriz de roles
 ```
+
+El backend y el esquema PostgreSQL están en `../server/`.
 
 ## Datos de ejemplo
 

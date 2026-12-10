@@ -186,11 +186,10 @@
           '</div>' +
           '<div class="critical-list">' +
             (criticos.length ? criticos.map(function (p) {
-              var t = M.tone(p.categoria);
               var st = M.stockStatus(p);
               var ratio = M.clamp(Number(p.stock) / Math.max(1, Number(p.minimo)), 0, 1);
               return '<div class="critical-item" data-producto="' + p.id + '">' +
-                '<span class="thumb" style="--tone-bg:' + t.bg + ';--tone-ink:' + t.ink + '">' + M.esc(M.initials(p.nombre)) + '</span>' +
+                M.productThumb(p) +
                 '<div class="critical-main">' +
                   '<div class="critical-name">' + M.esc(p.nombre) + '</div>' +
                   '<div class="critical-meta">' + M.esc(p.sku) + ' · mínimo ' + p.minimo + '</div>' +
